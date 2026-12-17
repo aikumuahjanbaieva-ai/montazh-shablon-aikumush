@@ -276,7 +276,30 @@ def el_scene(e):  # толук экран: караңгы фон, видео т�
     ev(s + .2, z, text(540, 330 + fs * .7, big, FC, fs, AC, IN + POP + r"\pos(" + f"540,{330 + fs*.7:.0f}" + ")"), 6)
     if e.get("under"): ev(s + .4, z, text(540, 330 + fs * 1.35, e["under"].upper(), FM, 40, GR, IN + mv(540, 330 + fs * 1.35, 30)), 6)
     busy_sub.append((s, z))
-EL = {"title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
+def el_hook(e):  # видеонун үстүндөгү хук (кара фонсуз): ар сап өз плашкасында солдон чыгат
+    s, z = e["s"], e["e"]; sfx(s + .02, "whoosh", .25); x0 = e.get("x", 80); y = e.get("y", 1020); d = 0.0
+    ev(s, z, r"{\an7\p1\bord0\shad0\pos(0,880)\1c&H000000&\1a&HFF&\t(0,300,\1a&H70&)\fad(0,200)}m 0 0 l 1080 0 l 1080 1040 l 0 1040", 3)
+    if e.get("tag"):
+        tg = e["tag"].upper(); w = tw(tg, FILE[FX], 36) + 50
+        ev(s, z, r"{\an7\p1\bord0\shad0\1c" + AC + r"\fad(120,150)\move(" + f"{x0-300},{y},{x0},{y}" + r",0,220)}" + rr(w, 60, 30), 6)
+        ev(s, z, r"{\an4\fn" + FX + r"\fs36\bord0\shad0\1c" + ON + r"\fad(120,150)\move(" + f"{x0+25-300},{y+30},{x0+25},{y+30}" + r",0,220)}" + tg, 7)
+        y += 90; d += .12
+    for i, ln in enumerate(e["lines"]):
+        ln = ln.upper(); last = i == len(e["lines"]) - 1
+        if i == 0:   # ЧОҢ сөз — сары плашкада, кара текст
+            fs = min(170, int(820 / max(tw(ln, FILE[FC], 100) / 100, .1))); bg, fg, fn = AC, ON, FC
+        elif last:   # суроо — ак плашкада
+            fs = min(80, int(800 / max(tw(ln, FILE[FB], 100) / 100, .1))); bg, fg, fn = WH, DK, FB
+        else:        # ак текст, көлөкөлүү
+            fs = min(120, int(820 / max(tw(ln, FILE[FC], 100) / 100, .1))); bg, fg, fn = None, WH, FC
+        w = tw(ln, FILE[fn], fs) + 60; h = fs * 1.18; t0 = int(d * 1000); mo = r"\move(" + f"{x0-1100},{y},{x0},{y},{t0},{t0+260}" + ")"
+        if bg: ev(s, z, r"{\an7\p1\bord0\shad0\1c" + bg + (r"\frz-2" if i == 0 else "") + r"\fad(0,150)" + mo + "}" + rr(w, h, 18), 6)
+        sh = r"\shad0" if bg else r"\shad5\4c&H000000&\4a&H40&"
+        ev(s, z, r"{\an4\fn" + fn + r"\fs" + str(fs) + r"\bord0" + sh + r"\1c" + fg + (r"\frz-2" if i == 0 else "") + r"\fad(0,150)\move(" + f"{x0+30-1100},{y+h/2:.0f},{x0+30},{y+h/2:.0f},{t0},{t0+260}" + ")}" + ln, 7)
+        if i: sfx(s + d, "pop", .2, True)
+        y += h + 18; d += .3
+    busy_sub.append((s, z))
+EL = {"hook": el_hook, "title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
       "stat": el_stat, "dots": el_dots, "calendar": el_calendar, "stamp": el_stamp, "card": el_card, "scene": el_scene}
 for e in P.get("items", []):
     EL[e["type"]](e)
