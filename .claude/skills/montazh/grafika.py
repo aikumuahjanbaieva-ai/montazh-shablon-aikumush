@@ -7,6 +7,7 @@
 import json, os, sys, subprocess, math
 
 P = json.load(open(sys.argv[1], encoding="utf-8"))
+NEONSTYLE = P.get("style") == "neon"   # көк неон стили: толук экран иконкалар + жумшак субтитр
 OUT = os.path.dirname(os.path.abspath(sys.argv[1]))   # subs.ass, vf.txt — plan.json жанында
 def here(f): return f if os.path.isabs(f) else os.path.join(OUT, f)
 FD = os.path.expanduser(P.get("fonts", "~/.fonts"))
@@ -93,7 +94,7 @@ def glass(s, e, cx, cy, w, h, r=30, ly=2, extra=IN, c=GL, a="30"):
 
 words = json.load(open(here(P.get("words", "words.json")), encoding="utf-8"))
 for w in words:
-    w["k"] = "*" in w["w"]; w["w"] = w["w"].replace("*", "").strip().upper()
+    w["k"] = "*" in w["w"]; w["w"] = w["w"].replace("*", "").strip(); w["w"] = w["w"] if NEONSTYLE else w["w"].upper()
 END = words[-1]["e"] + 0.4 if words else P.get("duration", 10)
 busy_sub = []  # субтитр жок убакыттар
 
@@ -144,8 +145,9 @@ if it:
 
 # ---------------- 2. ПРОГРЕСС-ЛИНИЯ ----------------
 if P.get("progress", True):
-    ev(T0, END, r"{\an7\p1\bord0\shad0\pos(60,1562)\1c" + WH + r"\1a&HB0&}" + rr(820, 8, 4), 3)
-    ev(T0, END, r"{\an7\p1\bord0\shad0\pos(60,1562)\1c" + AC + r"\fscx0\t(0," + str(int((END - T0) * 1000)) + r",\fscx100)}" + rr(820, 8, 4), 4)
+    py, pw, ph, pc = (200, 960, 4, col("E3B865")) if NEONSTYLE else (1562, 820, 8, AC)
+    ev(T0, END, r"{\an7\p1\bord0\shad0\pos(60," + str(py) + r")\1c" + WH + r"\1a&HB0&}" + rr(pw, ph, ph / 2), 3)
+    ev(T0, END, r"{\an7\p1\bord0\shad0\pos(60," + str(py) + r")\1c" + pc + r"\fscx0\t(0," + str(int((END - T0) * 1000)) + r",\fscx100)}" + rr(pw, ph, ph / 2), 4)
 
 # ---------------- 3. ЭЛЕМЕНТТЕР ----------------
 SCN = []  # толук экран сценалары (видео терезеге кирет)
@@ -299,7 +301,81 @@ def el_hook(e):  # видеонун үстүндөгү хук (кара фонс
         if i: sfx(s + d, "pop", .2, True)
         y += h + 18; d += .3
     busy_sub.append((s, z))
-EL = {"hook": el_hook, "title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
+
+# ---- НЕОН сценалар: көк фон + жаркыраган сызык иконка + ак аталыш ----
+NEON = []
+def _c(cx, cy, r):
+    k = r * 0.552
+    return (f"m {cx+r:.0f} {cy:.0f} b {cx+r:.0f} {cy+k:.0f} {cx+k:.0f} {cy+r:.0f} {cx:.0f} {cy+r:.0f} b {cx-k:.0f} {cy+r:.0f} {cx-r:.0f} {cy+k:.0f} {cx-r:.0f} {cy:.0f} "
+            f"b {cx-r:.0f} {cy-k:.0f} {cx-k:.0f} {cy-r:.0f} {cx:.0f} {cy-r:.0f} b {cx+k:.0f} {cy-r:.0f} {cx+r:.0f} {cy-k:.0f} {cx+r:.0f} {cy:.0f} ")
+def _l(*pts):  # ачык сызык: алдыга + артка (жабылып калбасын)
+    q = list(pts) + list(reversed(pts[:-1]))
+    return "m " + " l ".join(f"{x:.0f} {y:.0f}" for x, y in q) + " "
+def _b(*segs):  # ачык ийри: m x y, анан (x1 y1 x2 y2 x3 y3)... — артка кайтат
+    x0, y0 = segs[0]; out = f"m {x0} {y0} "; pts = [(x0, y0)]
+    for sg in segs[1:]: out += "b " + " ".join(map(str, sg)) + " "; pts.append(sg)
+    for i in range(len(pts) - 1, 0, -1):
+        x1, y1, x2, y2, x3, y3 = pts[i]; px, py = (pts[i-1][-2], pts[i-1][-1]) if len(pts[i-1]) == 6 else pts[i-1]
+        out += f"b {x2} {y2} {x1} {y1} {px} {py} "
+    return out
+def _heart(cx, cy, s):
+    f = lambda x, y: f"{cx + x*s:.0f} {cy + y*s:.0f}"
+    return (f"m {f(0,-40)} b {f(0,-100)} {f(-100,-120)} {f(-120,-50)} b {f(-130,10)} {f(-50,70)} {f(0,120)} "
+            f"b {f(50,70)} {f(130,10)} {f(120,-50)} b {f(100,-120)} {f(0,-100)} {f(0,-40)} ")
+def _rect(x, y, w, h): return _l((x, y), (x+w, y), (x+w, y+h), (x, y+h), (x, y))  # ичи бош (ичиндеги сызыктар көрүнсүн)
+def _woman(cx, top, s=1):
+    return _c(cx, top + 60*s, 55*s) + _c(cx + 42*s, top + 4*s, 17*s) + _b((cx - 115*s, top + 260*s), (cx - 115*s, top + 150*s, cx + 115*s, top + 150*s, cx + 115*s, top + 260*s))
+ICONS = {  # ар бири: [(жол, кечигүү, жоголуу)] — 400x400 кутуда
+ "question": lambda: [(_c(170, 170, 120) + _l((256, 256), (370, 370)), 0, None),
+                      (_b((128, 140), (128, 80, 212, 80, 212, 138), (212, 180, 170, 175, 170, 215)) + _c(170, 250, 7), .35, None)],
+ "woman_heart": lambda: [(_woman(200, 20), 0, None), (_heart(200, 300, .75), .45, None)],
+ "molecule": lambda: [(_l((200, 120), (269, 160), (269, 240), (200, 280), (131, 240), (131, 160), (200, 120)) + _c(200, 200, 38), 0, None),
+                      (_l((269, 160), (330, 110)) + _c(345, 98, 20) + _l((131, 240), (70, 290)) + _c(55, 302, 20) + _l((200, 280), (200, 345)) + _c(200, 365, 20), .4, None)],
+ "calendar": lambda: [(_rect(50, 80, 300, 270) + _l((50, 145), (350, 145)) + _l((125, 55), (125, 105)) + _l((275, 55), (275, 105))
+                       + "".join(_c(110 + 60*i, 200 + 60*j, 9) for i in range(4) for j in range(3) if not (i == 2 and j == 1)), 0, None),
+                      (_c(230, 260, 30) + _c(230, 260, 9), .6, None)],
+ "follicles": lambda: [("".join(_c(80 + 80*i, 90 + 80*j, 28) for i, j in [(0,0),(2,1),(1,2),(3,3),(0,3)]), 0, None),
+                       ("".join(_c(80 + 80*i, 90 + 80*j, 28) for i, j in [(1,0),(2,0),(3,0),(0,1),(1,1),(3,1),(0,2),(2,2),(3,2),(1,3),(2,3)]), 0, 1.4)],
+ "chartdown": lambda: [(_l((50, 40), (50, 350), (360, 350)), 0, None),
+                       (_l((80, 90), (150, 150), (210, 130), (320, 300)) + _l((270, 300), (320, 300), (320, 250)), .35, None)],
+ "neuron": lambda: [(_c(200, 200, 48), 0, None),
+                    ("".join(_l((200 + 50*math.cos(a), 200 + 50*math.sin(a)), (200 + 150*math.cos(a + .25), 200 + 150*math.sin(a + .25))) + _c(200 + 168*math.cos(a + .25), 200 + 168*math.sin(a + .25), 16)
+                             for a in [k * math.pi / 3 + .3 for k in range(6)]), .3, None)],
+ "heartpulse": lambda: [(_heart(200, 190, 1.25), 0, None),
+                        (_l((0, 210), (110, 210), (145, 140), (190, 290), (230, 170), (260, 210), (400, 210)), .45, None)],
+ "doctor": lambda: [(_c(140, 140, 55) + _l((140, 40), (140, 70)) + _l((125, 55), (155, 55)) + _b((25, 360), (25, 245, 255, 245, 255, 360))
+                     + _b((95, 250), (95, 330, 185, 330, 185, 270)) + _c(185, 262, 9), 0, None),
+                    (_rect(300, 120, 80, 150) + _b((405, 165), (425, 185, 425, 205, 405, 225)) + _b((425, 145), (460, 180, 460, 210, 425, 245)), .5, None)],
+}
+NC1, NC2, NC3, NSUB = col("3C8CFF"), col("62DCFF"), col("E6FAFF"), col("5EC8FF")
+def el_neon(e):
+    s, z = e["s"], e["e"]; NEON.append((s, z)); sfx(s + .02, "whoosh", .22)
+    SC = e.get("scale", 1.3); ox, oy = 540 - 200 * SC, e.get("iy", 300); cy = oy + 200 * SC; ZS = r"\fscx" + str(int(SC*100)) + r"\fscy" + str(int(SC*100))
+    ev(s, z, r"{\an7\p1\bord3\shad0\blur2\1a&HFF&\3c" + NC1 + r"\3a&HC0&\fad(300,150)\pos(0,0)}" + _c(540, cy, 330), 2)
+    ev(s, z, r"{\an7\p1\bord0\shad0\blur60\1c" + NC1 + r"\1a&HD8&\fad(300,150)\pos(0,0)}" + _c(540, cy, 300), 2)
+    for k, (path, d, out) in enumerate(ICONS[e["icon"]]()):
+        a = s + d; b = z if out is None else s + out
+        clip = r"\clip(0," + str(oy - 40) + ",1080," + str(oy - 60) + r")\t(0,650,\clip(0," + str(oy - 60) + ",1080," + str(int(oy + 640)) + "))"
+        fo = r"\fad(120,150)" if out is None else r"\fad(120,500)"
+        for ly, (bd, bl, c, al) in enumerate([(16, 14, NC1, "60"), (7, 3, NC2, "10"), (2.5, .6, NC3, "00")]):
+            ev(a, b, r"{\an7\p1\shad0\1a&HFF&\bord" + str(bd) + r"\blur" + str(bl) + r"\3c" + c + r"\3a&H" + al + "&" + fo + clip + ZS + r"\pos(" + f"{ox:.0f},{oy:.0f}" + ")}" + path, 3 + ly)
+        if k: sfx(a, "pop", .18, True)
+    if e.get("cross"):  # тегерек + кыйгач сызык (жок / тыюу)
+        a = s + e.get("cross_at", .9); pth = _c(200, 200, 190) + _l((66, 334), (334, 66))
+        for ly, (bd, bl, c, al) in enumerate([(16, 14, NC1, "60"), (7, 3, NC2, "10"), (2.5, .6, NC3, "00")]):
+            ev(a, z, r"{\an7\p1\shad0\1a&HFF&\bord" + str(bd) + r"\blur" + str(bl) + r"\3c" + c + r"\3a&H" + al + r"&\fad(100,150)\fscx115\fscy115\t(0,180," + ZS + r")\pos(" + f"{ox:.0f},{oy:.0f}" + ")}" + pth, 6 + ly)
+        sfx(a, "thud", .3)
+    big = e["big"].upper().split("\\N"); fs = min(92, min(int(940 / max(tw(x, FILE[FB], 100) / 100, .1)) for x in big)); ty = oy + 400 * SC + 110
+    for i, ln in enumerate(big):
+        yy = ty + i * fs * 1.12
+        ev(s + .25, z, r"{\an5\fn" + FB + r"\fs" + str(fs) + r"\bord0\shad0\blur10\1c" + NC1 + r"\1a&H90&\fad(200,150)" + mv(540, yy, 25, 300) + "}" + ln, 7)
+        ev(s + .25, z, r"{\an5\fn" + FB + r"\fs" + str(fs) + r"\bord0\shad0\1c" + WH + r"\fad(200,150)" + mv(540, yy, 25, 300) + "}" + ln, 8)
+    if e.get("small"):
+        yy = ty + (len(big) - 1) * fs * 1.12 + fs * .85
+        ev(s + .5, z, r"{\an5\fn" + FX + r"\fs40\bord0\shad0\1c" + NSUB + r"\fad(200,150)" + mv(540, yy, 20, 300) + "}" + e["small"], 8)
+    NEON_SUBY.append((s, z, ty + (len(big) - 1) * fs * 1.12 + fs * .85 + 190))
+NEON_SUBY = []
+EL = {"neon": el_neon, "hook": el_hook, "title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
       "stat": el_stat, "dots": el_dots, "calendar": el_calendar, "stamp": el_stamp, "card": el_card, "scene": el_scene}
 for e in P.get("items", []):
     EL[e["type"]](e)
@@ -315,6 +391,21 @@ for i, w in enumerate(ws):
     if len(cur) == 4 or gap > .45 or w["w"][-1:] in ".,!?:;": blocks.append(cur); cur = []
 if cur: blocks.append(cur)
 SF = 76
+if NEONSTYLE:  # жумшак субтитр: кичине тамга, айтылган — ак, айтыла элек — күңүрт, ачкыч сөз — алтын
+    GOLD = col("E3B865")
+    for b in blocks:
+        s0 = b[0]["s"]; nb = [y for a, z, y in NEON_SUBY if a <= s0 < z]; yy = nb[0] if nb else 1340
+        full = " ".join(x["w"] for x in b); fs = min(58, int(58 * 820 / max(tw(full, FILE[FX], 58), 1)))
+        for j, w in enumerate(b):
+            s = w["s"]; nxt = ws.index(w) + 1
+            e = b[j + 1]["s"] if j + 1 < len(b) else min(w["e"] + .25, ws[nxt]["s"] if nxt < len(ws) else 1e9)
+            if any(a <= s < z for a, z in busy_sub): continue
+            tx = ""
+            for k, x_ in enumerate(b):
+                c = (GOLD if x_["k"] else WH); a = "00" if k <= j else "A0"
+                tx += r"{\1c" + c + r"\1a&H" + a + "&}" + x_["w"] + " "
+            ev(s, e, r"{\an5\fn" + FX + r"\fs" + str(fs) + r"\bord0\shad3\4c&H000000&\4a&H60&\pos(540," + f"{yy:.0f}" + ")}" + tx.strip(), 10)
+    blocks = []
 for b in blocks:
     full = " ".join(x["w"] for x in b); fs = min(SF, int(SF * 780 / max(tw(full, FILE[FC], SF), 1)))
     tot = sum(tw(x_["w"], FILE[FC], fs) for x_ in b) + fs * 0.32 * (len(b) - 1); x = CX - tot / 2; pos = []
@@ -350,6 +441,22 @@ for (s, z, wx, wy, ww, wh) in SCN:
     n += 1; en = f"between(t\\,{s}\\,{z})"
     chain.append(f"[{cur}]split[a{n}][b{n}];[b{n}]crop=1080:{int(1080*wh/ww)}:0:{int(P.get('face_y', 200))},scale={ww}:{wh}[w{n}];[a{n}][w{n}]overlay={wx}:{wy}:enable='{en}'[v{n}]")
     cur = f"v{n}"
+if NEON:  # көк фон (жылдыздар менен) — PIL менен бир жолу тартылат
+    from PIL import Image, ImageDraw, ImageFilter
+    import random; random.seed(7)
+    bg = Image.new("RGB", (1080, 1920)); px = bg.load()
+    for y in range(1920):
+        for x in range(0, 1080):
+            d = math.hypot((x - 540) / 1.1, y - 620) / 1300; k = max(0, 1 - d) ** 1.6; v = y / 1920
+            px[x, y] = (int(4 + 22*k), int(14 + 52*k - 6*v), int(42 + 120*k - 18*v))
+    st = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0)); dr = ImageDraw.Draw(st)
+    for _ in range(140):
+        x, y, r = random.randint(0, 1079), random.randint(0, 1919), random.choice([1, 1, 1.5, 2, 2.5])
+        dr.ellipse([x - r, y - r, x + r, y + r], fill=(170, 215, 255, random.randint(60, 200)))
+    bg = Image.alpha_composite(bg.convert("RGBA"), st.filter(ImageFilter.GaussianBlur(.6))).convert("RGB")
+    bgp = here("neon_bg.png"); bg.save(bgp); n += 1
+    en = "+".join(f"between(t\\,{a}\\,{b})" for a, b in NEON)
+    chain.append(f"movie={bgp}:loop=0,setpts=N/30/TB,format=yuv420p[bg{n}];[{cur}][bg{n}]overlay=0:0:shortest=1:enable='{en}'[v{n}]"); cur = f"v{n}"
 chain.append(f"[{cur}]subtitles={here('subs.ass')}:fontsdir={FD}[v]")
 # үндөр: негизги үн ар бир 2 сек ичинде бирден ашпайт; топтук (басуу, ✓) — жеңил. Жалпы саны ≈ 8–10 / 40 сек
 if P.get("sfx", True):
