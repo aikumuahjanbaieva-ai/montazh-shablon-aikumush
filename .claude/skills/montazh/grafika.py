@@ -337,14 +337,14 @@ if P.get("sfx", True):
         if grp or a - last >= 2.0:
             keep.append((a, nm, vol))
             if not grp: last = a
-    au = ["[0:a]loudnorm=I=-14:TP=-1.5[a0]"]
+    au = ["[0:a]loudnorm=I=-14:TP=-1.5,aresample=48000[a0]"]
     for i, (a, nm, vol) in enumerate(keep):
         ms = int(a * 1000); au.append(f"amovie={SFXD}/{nm}.wav,adelay={ms}|{ms},volume={vol}[s{i}]")
     ins = "[a0]" + "".join(f"[s{i}]" for i in range(len(keep)))
     au.append(f"{ins}amix=inputs={len(keep)+1}:normalize=0:duration=first,alimiter=limit=0.95[a]")
     chain += au
 else:
-    chain.append("[0:a]loudnorm=I=-14:TP=-1.5[a]")
+    chain.append("[0:a]loudnorm=I=-14:TP=-1.5,aresample=48000[a]")
 open(here("vf.txt"), "w").write(";\n".join(chain) + "\n")
 
 H = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
