@@ -251,7 +251,7 @@ def el_calendar(e):  # жума + күн белгиленет + курсор б�
             ev(s + .5, tc + .5, shape(x + 30, y + 40, ARROW, WH, r"\bord3\3c" + DK + r"\move(" + f"{x+200},{y+160},{x+30},{y+40}" + ",0,550)" + r"\fad(100,200)"), 9)
             ev(tc + .2, z, shape(x0 + w - 40 - bw / 2, cy - 70, rr(bw, 50, 25), AC, POP), 7)
             ev(tc + .2, z, text(x0 + w - 40 - bw / 2, cy - 70, e.get("done", "ДАЯР ✓").replace("✓", "").upper().strip(), FX, 28, ON, r"\pos(" + f"{x0 + w - 40 - bw/2:.0f},{cy-70}" + ")"), 8)
-def el_stamp(e):  # кыйшык лайм тамга
+def el_stamp(e):  # кыйшык сары тамга
     s, z = e["s"], e["e"]; sfx(s + .1, "thud", .35); tx = e["text"].upper(); cy = e.get("y", ZY + 20)
     fs = min(170, int(560 / max(tw(tx, FILE[FC], 100) / 100, .1))); w = tw(tx, FILE[FC], fs) + 90; h = fs * 1.25
     ev(s, z, shape(CX, cy, rr(w, h, 24), AC, r"\fscx170\fscy170\t(0,150,\fscx100\fscy100)\frz5\fad(60,150)"), 6)
@@ -282,7 +282,7 @@ for e in P.get("items", []):
     EL[e["type"]](e)
     if e["type"] in ("comment", "stamp", "checklist", "calendar"): busy_sub.append((e["s"], e["e"]))
 
-# ---------------- 4. СУБТИТР: айтылган сөз ак, айтыла элек — күңүрт, ачкыч сөз лайм плашкада ----------------
+# ---------------- 4. СУБТИТР: айтылган сөз ак, айтыла элек — күңүрт, ачкыч сөз сары плашкада ----------------
 ws = [w for w in words if w["s"] >= T0 - .05]
 blocks, cur = [], []
 for i, w in enumerate(ws):
@@ -308,7 +308,7 @@ for b in blocks:
             sh = r"\shad0" if (x_["k"] and k <= j) else r"\shad4\4c&H000000&\4a&H50&"
             pop = r"\fscx110\fscy110\t(0,90,\fscx100\fscy100)" if k == j else ""
             ev(s, e, r"{\an4\fn" + FC + r"\fs" + str(fs) + r"\bord0" + sh + r"\1c" + c + r"\1a&H" + a + r"&\pos(" + f"{pos[k][0]:.0f},{SUBY}" + ")" + pop + "}" + x_["w"], 10)
-            if x_["k"] and k <= j:  # ачкыч сөздүн лайм плашкасы
+            if x_["k"] and k <= j:  # ачкыч сөздүн сары плашкасы
                 ev(s, e, shape(pos[k][0] + pos[k][1] / 2, SUBY, rr(pos[k][1] + 28, fs * 1.08, 14), AC, (POP if k == j else "")), 9)
 
 # ---------------- 5. ВИДЕО ЭФФЕКТТЕР (vf.txt) ----------------
