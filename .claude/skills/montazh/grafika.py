@@ -103,14 +103,16 @@ T0 = 0
 if it:
     T = min(it.get("dur", 2.8), END); T0 = T; o0, o1 = int((T - .4) * 1000), int(T * 1000)
     def U(x, y, st=0, d=-1): return r"\move(" + f"{x:.0f},{y:.0f},{x:.0f},{y + d*1000:.0f},{o0-int(st*1000)},{o1-int(st*1000)}" + ")"
-    ev(0, T, r"{\an7\p1\bord0\shad0\1c" + DK + U(0, 0) + "}m 0 0 l 1080 0 1080 961 0 961", 20)
-    ev(0, T, r"{\an7\p1\bord0\shad0\1c" + DK + U(0, 960, 0, 1) + "}m 0 0 l 1080 0 1080 960 0 960", 20)
-    ev(0, T, r"{\an7\p1\bord0\shad0\1c" + AC + U(0, 949) + "}m 0 0 l 1080 0 1080 12 0 12", 21)
-    ev(0, T, r"{\an7\p1\bord0\shad0\1c" + AC + U(0, 960, 0, 1) + "}m 0 0 l 1080 0 1080 12 0 12", 21)
+    BG = it.get("bg", True)   # "bg": false — кара фонсуз, жазуулар видеонун үстүндө
+    if BG: ev(0, T, r"{\an7\p1\bord0\shad0\1c" + DK + U(0, 0) + "}m 0 0 l 1080 0 1080 961 0 961", 20)
+    if BG: ev(0, T, r"{\an7\p1\bord0\shad0\1c" + DK + U(0, 960, 0, 1) + "}m 0 0 l 1080 0 1080 960 0 960", 20)
+    if BG: ev(0, T, r"{\an7\p1\bord0\shad0\1c" + AC + U(0, 949) + "}m 0 0 l 1080 0 1080 12 0 12", 21)
+    if BG: ev(0, T, r"{\an7\p1\bord0\shad0\1c" + AC + U(0, 960, 0, 1) + "}m 0 0 l 1080 0 1080 12 0 12", 21)
     lines = [x.upper() for x in it["lines"]]
     bigs = lines[:-1] if len(lines) > 1 else lines
     hs = [min(300, int(900 / max(tw(x, FILE[FC], 100) / 100, .1))) for x in bigs]
-    y = 925 - sum(hs)
+    OY = it.get("y_shift", 0 if BG else -320)   # фонсуз — жазуулар жогору (бетти жаппасын)
+    y = 925 - sum(hs) + OY
     if it.get("tag"):
         tg = it["tag"].upper(); w = tw(tg, FILE[FX], 40) + 60
         ev(.05, T, r"{\an7\p1\bord0\shad0\1c" + AC + r"\fad(150,0)" + U(120, y - 110, .05) + "}" + rr(w, 70, 35), 22)
@@ -122,7 +124,7 @@ if it:
         fs = min(300 if big else 90, int((900 if big else 820) / max(tw(ln, FILE[fn], 100) / 100, .1)))
         last = i == len(lines) - 1 and len(lines) > 1
         if last:  # акыркы сап — ак плашкада (жиктен ылдый)
-            y = 1000; fs = min(110, int(820 / max(tw(ln, FILE[fn], 100) / 100, .1)))
+            y = 1000 + OY; fs = min(110, int(820 / max(tw(ln, FILE[fn], 100) / 100, .1)))
             w = tw(ln, FILE[fn], fs) + 70; h = fs * 1.35
             ev(d, T, r"{\an7\p1\bord0\shad0\1c" + WH + r"\fscx0\t(0,200,\fscx100)" + U(120, y, d, 1 if y > 960 else -1) + "}" + rr(w, h, 22), 22)
             ev(d + .1, T, r"{\an4\fn" + fn + r"\fs" + str(fs) + r"\bord0\shad0\1c" + DK + r"\alpha&HFF&\t(0,100,\alpha&H00&)" + U(155, y + h / 2, d + .1, 1 if y > 960 else -1) + "}" + ln, 23)
@@ -136,7 +138,7 @@ if it:
                     ev(a, b, r"{\an4\fn" + fn + r"\fs" + str(fs) + r"\bord0\shad0" + U(120, y + fs * .5, a, 1 if y > 960 else -1) + "}" + r"{\1c" + AC + "}" + str(round(n * k / 10)) + r"{\1c" + WH + "}" + rest, 23)
                 d += .55
             else:
-                ev(d, T, r"{\an4\fn" + fn + r"\fs" + str(fs) + r"\bord0\shad0\1c" + c + r"\alpha&HFF&\t(0,90,\alpha&H00&)\fscx120\fscy120\t(0,160,\fscx100\fscy100)" + U(120, y + fs * .5, d, 1 if y > 960 else -1) + "}" + ln, 23)
+                ev(d, T, r"{\an4\fn" + fn + r"\fs" + str(fs) + (r"\bord0\shad0" if BG else r"\bord0\shad6\4c&H000000&\4a&H60&") + r"\1c" + c + r"\alpha&HFF&\t(0,90,\alpha&H00&)\fscx120\fscy120\t(0,160,\fscx100\fscy100)" + U(120, y + fs * .5, d, 1 if y > 960 else -1) + "}" + ln, 23)
             y += fs * 1.0
         d += .35
     sfx(0.02, "thud", .3); sfx(T - .45, "whoosh", .3)
