@@ -41,7 +41,7 @@
 `{"type":"neon","s":..,"e":..,"icon":"question|woman_heart|molecule|calendar|follicles|chartdown|neuron|heartpulse|doctor","big":"1–2 сап (\\N менен)","small":"...","cross":true}` — `cross` иконканы тегерек+сызык менен «жок» кылат.
 Видеонун үстүндөгү хук (кара фонсуз): `{"type":"hook","s":0,"e":4,"tag":"...","lines":["ЧОҢ","сап","суроо?"]}`.
 
-**Ак-көк «клиника» стили** — `klinika.py` (grafika.py ордуна): `python3 .claude/skills/montazh/klinika.py work/plan.json`. Ачык фон, жалпак көк иконкалар, 01/02/03 бөлүмдөр, видео карточкада + тизме, субтитрде ачкыч сөз көк плашкада. Элементтер:
+**«Клиника» стили** — `klinika.py` (демейки `"theme":"akm"`: кочкул көк + сары, жылуу ак фон — колдонуучунун өз стили; `"theme":"blue"` — таза көк) (grafika.py ордуна): `python3 .claude/skills/montazh/klinika.py work/plan.json`. Ачык фон, жалпак көк иконкалар, 01/02/03 бөлүмдөр, видео карточкада + тизме, субтитрде ачкыч сөз көк плашкада. Элементтер:
 `hook` (`lines`, `box` — кайсы сап көк плашкада), `section` (`n`, `title`, `icon`: uterus|follicles|bars|months|doc|heart, `icon_title`, `fade_ms`), `scene` (`icon` гана), `list` (`items`: [{"t":сек,"text":"...","badge":"01"}] — видео жогоруда карточкада), `chips` (`items`: [{"t","text"}], `y`).
 
 **Эффекттер `fx`**: `zoom` (кескин жакындатуу, 0,6–1 сек) — 2–4 маанилүү сөздө; `bw` (ак-кара) — «ката», «жаман» учурунда, 1 жолу; `blur` — 0,3 сек өтүү.

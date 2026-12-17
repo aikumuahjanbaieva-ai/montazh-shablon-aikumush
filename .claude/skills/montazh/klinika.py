@@ -25,6 +25,11 @@ def tw(text, fn, size):
 
 def col(h): h = h.lstrip("#"); return f"&H{h[4:6]}{h[2:4]}{h[0:2]}&".upper()
 BLUE, NAVY, WH, LB, GRY = col(P.get("blue", "2563EB")), col("0F2A5F"), "&HFFFFFF&", col("D8E5F8"), col("9DB3D6")
+AKM = P.get("theme", "akm") == "akm"   # akm: өз стиль — кочкул көк + сары (FFD23F), жылуу ак фон; "blue": көк клиника
+ACC, ON = BLUE, WH                     # акцент плашка / анын үстүндөгү текст
+if AKM:
+    BLUE, NAVY, LB, GRY = col("1B3A6B"), col("13294B"), col("ECE6D6"), col("A39E90")
+    ACC, ON = col(P.get("accent", "FFD23F")), col("13294B")
 words = json.load(open(here(P.get("words", "words.json")), encoding="utf-8"))
 for w in words: w["k"] = "*" in w["w"]; w["w"] = w["w"].replace("*", "").strip()
 END = words[-1]["e"] + 0.4
@@ -77,6 +82,7 @@ SUBY_LIGHT = 1250
 # ---------------- ЭЛЕМЕНТТЕР ----------------
 def el_hook(e):  # видеонун үстүндө: ылдыйда көк градиент + 2–3 чоң сап, бири көк плашкада
     s, z = e["s"], e["e"]; NOSUB.append((s, z)); sfx(s + .05, "whoosh", .2)
+    if AKM: return hook_akm(e)
     for i in range(14):  # градиент
         y = 820 + i * 78; fill(s, z, f"m 0 {y} l 1080 {y} l 1080 1920 l 0 1920 ", NAVY, r"\fad(250,200)", 2, f"{max(0x40, 0xF6 - i*13):02X}")
     lines = [x.upper() for x in e["lines"]]; box = e.get("box", 1); fs = e.get("fs", 84)
@@ -90,7 +96,30 @@ def el_hook(e):  # видеонун үстүндө: ылдыйда көк гра
     a = s + len(lines) * .28
     fill(a, z, rr(470, y - fs * .45, 140, 8, 4), BLUE, r"\fad(0,200)\fscx0\t(0,300,\fscx100)", 6)
 
+def hook_akm(e):  # ак карточка ылдыйда, солго тегизделген саптар, бири сары маркер менен
+    s, z = e["s"], e["e"]; lines = [x.upper() for x in e["lines"]]; box = e.get("box", 1); fs = e.get("fs", 76)
+    fs = min(fs, min(int(fs * 800 / max(tw(x, FE, fs), 1)) for x in lines)); lh = fs * 1.32
+    H = len(lines) * lh + 110; y0 = e.get("y", 1560) - H; x0 = 80
+    card(s, z, 60, y0, 960, H, 40, r"\fad(200,200)" + mv(0, 0, 0, 60, 300), 3)
+    fill(s, z, rr(60, y0, 14, H, 7), ACC, r"\fad(200,200)" + mv(0, 0, 0, 60, 300), 5)
+    y = y0 + 55 + lh / 2
+    for i, ln in enumerate(lines):
+        d = int(250 + i * 260); w = tw(ln, FE, fs)
+        if i == box:
+            fill(s, z, rr(x0 + 10, y - fs * .55, w + 36, fs * 1.1, 8), ACC, r"\frz1.5\fad(0,200)\clip(0,0,0,1920)\t(" + f"{d},{d+300}" + r",\clip(0,0,1080,1920))", 6)
+        txt(s + d / 1000 - .1, z, x0 + 28, y, ln, FE, fs, NAVY, 4, r"\fad(180,200)" + mv(x0 + 28, y, -40, 0, 260))
+        y += lh
+
 def section_header(s, z, n, title):
+    if AKM:  # ЧОҢ сары сан + «бөлүм» + аталыш
+        sfx(s + .25, "pop", .22); num = f"{n:02d}"; nw = tw(num, FBK, 150)
+        txt(s + .15, z, 74, 262, num, FBK, 150, NAVY, 4, r"\1a&HE0&\fad(0,150)", 5)
+        txt(s + .15, z, 66, 254, num, FBK, 150, ACC, 4, r"\fad(0,150)" + POP, 6)
+        tx = 66 + nw + 30
+        txt(s + .3, z, tx, 222, "БӨЛҮМ", FE, 26, GRY, 4, r"\fad(150,150)" + mv(tx, 222, -30, 0, 300))
+        txt(s + .35, z, tx, 272, title.replace("\\N", " "), FE, 56, NAVY, 4, r"\fad(150,150)" + mv(tx, 272, -30, 0, 300))
+        fill(s + .55, z, rr(tx, 312, 90, 10, 5), ACC, r"\fad(0,150)\fscx0\t(0,350,\fscx100)", 6)
+        return
     sfx(s + .25, "pop", .22)
     fill(s + .2, z, rr(80, 210, 112, 112, 26), BLUE, r"\fad(0,150)" + POP, 6)
     txt(s + .2, z, 136, 266, f"{n:02d}", FE, 52, WH, 5, r"\fad(0,150)" + POP)
@@ -112,7 +141,7 @@ def ic_uterus(s, z, cy=700):
         stroke(s + .2, z, tube + tube_back, BLUE, 9, FIN, 5)
         ov = circ(540 + sg * 285, 690, 42)
         fill(s + .45, z, ov, WH, FIN + POP, 4); stroke(s + .45, z, ov, BLUE, 9, FIN + POP, 5)
-        if P.get("_ovum", True): fill(s + .9, z, circ(540 + sg * 285, 690, 13), BLUE, FIN + POP, 6)
+        if P.get("_ovum", True): fill(s + .9, z, circ(540 + sg * 285, 690, 16), ACC, FIN + POP, 6)
 
 def ic_follicles(s, z, cy=700):
     card(s, z, 190, 470, 700, 460)
@@ -123,7 +152,7 @@ def ic_follicles(s, z, cy=700):
             gone = k in (2, 3, 5, 7, 8, 10, 12)
             ex = FIN + r"\fscx0\fscy0\t(" + f"{150+k*40},{330+k*40}" + r",\fscx100\fscy100)"
             if gone: ex += r"\t(" + f"{FOL[0]},{FOL[0]+400}" + r",\1c" + LB + ")"
-            ev(s, z, r"{\an5\p1\bord0\shad0\pos(" + f"{cx},{cyy}" + r")\1c" + BLUE + ex + "}" + circ(44, 44, 44), 6)
+            ev(s, z, r"{\an5\p1\bord0\shad0\pos(" + f"{cx},{cyy}" + r")\1c" + ACC + ex + "}" + circ(44, 44, 44), 6)
     sfx(s + FOL[0] / 1000, "click", .25)
 FOL = [1500]
 
@@ -132,7 +161,7 @@ def ic_bars(s, z, cy=700):
     txt(s + .2, z, 220, 510, e_title_bars, FE, 40, NAVY, 4, FIN)
     for i, (lab, h) in enumerate([("35", 260), ("38", 200), ("42", 130), ("45", 70)]):
         x = 260 + i * 160
-        cb = (BLUE if i == 0 else col("5B8DEF") if i == 1 else col("9AB8F2") if i == 2 else LB); a0 = 250 + i * 150
+        cb = ((ACC if i == 0 else col("FFE07A") if i == 1 else col("FFEDB3") if i == 2 else LB) if AKM else (BLUE if i == 0 else col("5B8DEF") if i == 1 else col("9AB8F2") if i == 2 else LB)); a0 = 250 + i * 150
         ev(s, z, r"{\an7\p1\bord0\shad0\pos(0,0)\1c" + cb + r"\clip(0,870,1080,870)\t(" + f"{a0},{a0+350}" + r",\clip(0," + str(870 - h) + r",1080,870))\fad(200,150)}" + rr(x, 870 - h, 100, h, 14), 6)
         txt(s, z, x + 50, 900, lab + " жаш", FBD, 28, GRY, 5, FIN)
 e_title_bars = "Прогестерон"
@@ -144,14 +173,14 @@ def ic_months(s, z, cy=700):
         txt(s, z, x, 625, f"{i+1}-ай", FE, 30, NAVY, 5, FIN)
         a = int(350 + i * 380)
         ev(s, z, r"{\an5\p1\bord5\shad0\1a&HFF&\3c" + LB + r"\pos(" + f"{x},{720}" + r")\fad(200,150)}" + circ(40, 40, 40), 5)
-        ev(s, z, r"{\an5\p1\bord0\shad0\1c" + BLUE + r"\pos(" + f"{x},{720}" + r")\fscx0\fscy0\t(" + f"{a},{a+180}" + r",\fscx110\fscy110)\t(" + f"{a+180},{a+260}" + r",\fscx100\fscy100)\fad(0,150)}" + circ(40, 40, 40), 6)
-        ev(s, z, r"{\an5\p1\bord0\shad0\1c" + WH + r"\pos(" + f"{x},{722}" + r")\fscx0\fscy0\t(" + f"{a+100},{a+260}" + r",\fscx100\fscy100)\fad(0,150)}" + "m 0 20 l 10 10 l 20 21 l 42 0 l 52 10 l 20 42 ", 7)
+        ev(s, z, r"{\an5\p1\bord0\shad0\1c" + ACC + r"\pos(" + f"{x},{720}" + r")\fscx0\fscy0\t(" + f"{a},{a+180}" + r",\fscx110\fscy110)\t(" + f"{a+180},{a+260}" + r",\fscx100\fscy100)\fad(0,150)}" + circ(40, 40, 40), 6)
+        ev(s, z, r"{\an5\p1\bord0\shad0\1c" + ON + r"\pos(" + f"{x},{722}" + r")\fscx0\fscy0\t(" + f"{a+100},{a+260}" + r",\fscx100\fscy100)\fad(0,150)}" + "m 0 20 l 10 10 l 20 21 l 42 0 l 52 10 l 20 42 ", 7)
         sfx(s + a / 1000, "click", .18, True)
 
 def ic_doc(s, z, cy=700):
     x, y, w, h = 360, 470, 360, 470
     card(s, z, x, y, w, h, 28); stroke(s, z, rr(x, y, w, h, 28), BLUE, 7, FIN, 5)
-    fill(s + .2, z, rr(x + 45, y + 55, 150, 22, 11), BLUE, FIN, 6)
+    fill(s + .2, z, rr(x + 45, y + 55, 150, 22, 11), ACC, FIN, 6)
     fill(s + .2, z, rr(x + 280, y + 40, 14, 50, 6) + rr(x + 262, y + 58, 50, 14, 6), BLUE, FIN, 6)
     for i in range(5): fill(s + .3 + i * .08, z, rr(x + 45, y + 130 + i * 62, 270 - (i % 2) * 70, 16, 8), LB, FIN, 6)
     mx = r"\move(" + f"{-60},{-40},{60},{80},300,1600" + ")"
@@ -180,7 +209,7 @@ def el_list(e):  # видео карточкада + ылдыйда тизме �
     s, z = e["s"], e["e"]; SCENES.append((s, z)); PIPS.append((s, z)); NOSUB.append((s, z)); sfx(s, "whoosh", .2)
     x, y, w, h = PIPR
     fill(s, z, rr(x, y + 16, w, h, 40), NAVY, r"\blur24\fad(200,150)\iclip(" + f"{x},{y},{x+w},{y+h}" + ")", 2, "D0")
-    ev(s, z, r"{\an7\p1\bord8\shad0\1a&HFF&\3c" + WH + r"\pos(0,0)\fad(200,150)}" + rr(x, y, w, h, 40), 7)
+    ev(s, z, r"{\an7\p1\bord" + ("7" if AKM else "8") + r"\shad0\1a&HFF&\3c" + (ACC if AKM else WH) + r"\pos(0,0)\fad(200,150)}" + rr(x, y, w, h, 40), 7)
     items = e["items"]; y0 = y + h + 50
     for i, it in enumerate(items):
         a = it["t"]; b = items[i + 1]["t"] if i + 1 < len(items) else z; yy = y0 + i * 112
@@ -188,6 +217,17 @@ def el_list(e):  # видео карточкада + ылдыйда тизме �
         bd = it.get("badge", f"{i+1:02d}"); fs = 44 if len(it["text"]) < 24 else 36
         sh = r"\blur16"
         fill(a, z, rr(x, yy + 10, w, 92, 24), NAVY, sh + r"\fad(150,150)" + mv(0, 0, 0, 20, 220), 3, "E0")
+        if AKM:  # активдүү — кочкул көк + сары номер; кийин — ак + сары сол тилке
+            fill(a, b, rr(x, yy, w, 92, 24), NAVY, r"\fad(150,0)" + mv(0, 0, 0, 20, 220), 4)
+            fill(b, z, rr(x, yy, w, 92, 24), WH, r"\fad(0,150)", 4)
+            fill(b, z, rr(x, yy, 14, 92, 7), ACC, r"\fad(0,150)", 5)
+            fill(a, b, rr(x + 20, yy + 18, 56, 56, 14), ACC, r"\fad(150,0)" + mv(0, 0, 0, 20, 220), 5)
+            fill(b, z, rr(x + 20, yy + 18, 56, 56, 14), LB, r"\fad(0,150)", 5)
+            txt(a, b, x + 48, yy + 46, bd, FE, 28, ON, 5, r"\fad(150,0)" + mv(x + 48, yy + 46, 0, 20, 220))
+            txt(b, z, x + 48, yy + 46, bd, FE, 28, NAVY, 5, r"\fad(0,150)")
+            txt(a, b, x + 100, yy + 46, it["text"], FE, fs, WH, 4, r"\fad(150,0)" + mv(x + 100, yy + 46, 0, 20, 220))
+            txt(b, z, x + 100, yy + 46, it["text"], FE, fs, NAVY, 4, r"\fad(0,150)")
+            continue
         # көк (активдүү) → ак
         fill(a, b, rr(x, yy, w, 92, 24), BLUE, r"\fad(150,0)" + mv(0, 0, 0, 20, 220), 4)
         fill(b, z, rr(x, yy, w, 92, 24), WH, r"\fad(0,150)", 4)
@@ -204,9 +244,10 @@ def el_chips(e):  # видеонун үстүндө ылдыйда ак плаш
         a = it["t"]; tx = it["text"]; w = tw(tx, FE, 42) + 130; cx = 540; yy = y + i * 108
         sfx(a, "pop", .2, True)
         fill(a, z, rr(cx - w/2, yy + 10, w, 88, 44), NAVY, r"\blur14\fad(150,150)", 3, "C0")
-        fill(a, z, rr(cx - w/2, yy, w, 88, 44), WH, r"\fad(150,150)" + POP.replace("60", "85"), 4)
-        ev(a, z, r"{\an5\p1\bord5\shad0\1a&HFF&\3c" + BLUE + r"\pos(" + f"{cx - w/2 + 50:.0f},{yy+44}" + r")\fad(150,150)}" + circ(18, 18, 18), 5)
-        txt(a, z, cx - w/2 + 92, yy + 45, tx, FE, 42, NAVY, 4, r"\fad(150,150)")
+        fill(a, z, rr(cx - w/2, yy, w, 88, 44), NAVY if AKM else WH, r"\fad(150,150)" + POP.replace("60", "85"), 4)
+        if AKM: ev(a, z, r"{\an5\p1\bord0\shad0\1c" + ACC + r"\pos(" + f"{cx - w/2 + 50:.0f},{yy+44}" + r")\fad(150,150)" + POP + "}" + circ(15, 15, 15), 5)
+        else: ev(a, z, r"{\an5\p1\bord5\shad0\1a&HFF&\3c" + BLUE + r"\pos(" + f"{cx - w/2 + 50:.0f},{yy+44}" + r")\fad(150,150)}" + circ(18, 18, 18), 5)
+        txt(a, z, cx - w/2 + 92, yy + 45, tx, FE, 42, WH if AKM else NAVY, 4, r"\fad(150,150)")
 
 EL = {"hook": el_hook, "section": el_section, "scene": el_scene, "list": el_list, "chips": el_chips}
 for e in P["items"]: EL[e["type"]](e)
@@ -227,11 +268,11 @@ for i, (s, n, title) in enumerate(secs):
     for p, q in parts:
         if q - p < .3: continue
         fill(p, q, rr(40, 192, w, 56, 28), NAVY, r"\blur12\fad(200,150)", 3, "D0")
-        fill(p, q, rr(40, 186, w, 56, 28), WH, r"\fad(200,150)", 4)
-        fill(p, q, circ(72, 214, 18), BLUE, r"\fad(200,150)", 5)
-        txt(p, q, 72, 215, f"{n:02d}", FE, 18, WH, 5, r"\fad(200,150)", 6)
-        txt(p, q, 102, 215, ttl, FE, 26, NAVY, 4, r"\fad(200,150)", 6)
-        for k in range(3): fill(p, q, rr(40 + w - 66 + k * 16, 210, 10 if k else 18, 8, 4), BLUE if k == 0 else LB, r"\fad(200,150)", 5)
+        fill(p, q, rr(40, 186, w, 56, 28), NAVY if AKM else WH, r"\fad(200,150)", 4)
+        fill(p, q, circ(72, 214, 18), ACC, r"\fad(200,150)", 5)
+        txt(p, q, 72, 215, f"{n:02d}", FE, 18, ON, 5, r"\fad(200,150)", 6)
+        txt(p, q, 102, 215, ttl, FE, 26, WH if AKM else NAVY, 4, r"\fad(200,150)", 6)
+        for k in range(3): fill(p, q, rr(40 + w - 66 + k * 16, 210, 10 if k else 18, 8, 4), ACC if k == 0 else (col("5A6B88") if AKM else LB), r"\fad(200,150)", 5)
 
 # ---------------- СУБТИТР: 2 сап, айтылган — толук, айтыла элек — тунук, ачкыч сөз көк плашкада ----------------
 ws = words; blocks, cur = [], []
@@ -265,8 +306,8 @@ for b in blocks:
         for k, x_ in enumerate(b):
             x, wd, yy = pos[id(x_)]; said = k <= j
             if x_["k"] and said:
-                fill(s, e, rr(x - 12, yy - fs * .6, wd + 24, fs * 1.16, 10), BLUE, (r"\fscx0\t(0,120,\fscx100)" if k == j else ""), 9)
-                c, a = WH, "00"
+                fill(s, e, rr(x - 12, yy - fs * .6, wd + 24, fs * 1.16, 10), ACC, (r"\fscx0\t(0,120,\fscx100)" if k == j else ""), 9)
+                c, a = ON, "00"
             else:
                 c, a = base, ("00" if said else ("80" if not light else "A8"))
             sh = r"\shad0" if light or (x_["k"] and said) else r"\shad2\4c&H1A1A1A&\4a&HA0&"
@@ -276,15 +317,16 @@ for b in blocks:
 def make_bg(p):
     W, H = 1080, 1920; im = Image.new("RGB", (W, H)); px = im.load()
     for y in range(H):
-        v = y / H; c = (int(250 - 18 * v), int(252 - 12 * v), 255)
+        v = y / H; c = (int(252 - 8 * v), int(249 - 10 * v), int(242 - 16 * v)) if AKM else (int(250 - 18 * v), int(252 - 12 * v), 255)
         for x in range(W): px[x, y] = c
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     for cx, cy, r in [(980, 260, 260), (80, 1250, 330), (900, 1700, 220)]:
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(205, 222, 248, 110))
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 226, 120, 55) if AKM else (205, 222, 248, 110))
     im = Image.alpha_composite(im.convert("RGBA"), ov.filter(ImageFilter.GaussianBlur(4)))
     d = ImageDraw.Draw(im); random.seed(3)
     for x, y in [(900, 420), (150, 520), (960, 1050), (120, 1500), (860, 1420), (600, 1780), (330, 1150), (720, 330)]:
-        d.line([x - 12, y, x + 12, y], fill=(190, 208, 238), width=3); d.line([x, y - 12, x, y + 12], fill=(190, 208, 238), width=3)
+        if AKM: d.ellipse([x - 9, y - 9, x + 9, y + 9], outline=(27, 58, 107), width=3)
+        else: d.line([x - 12, y, x + 12, y], fill=(190, 208, 238), width=3); d.line([x, y - 12, x, y + 12], fill=(190, 208, 238), width=3)
     im.convert("RGB").save(p)
 def make_mask(p, w, h, r):
     m = Image.new("L", (w * 2, h * 2), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w * 2 - 1, h * 2 - 1], r * 2, fill=255)
@@ -305,7 +347,8 @@ if sc:
         n += 1
         prev_light = any(abs(b2 - a) < .05 for a2, b2 in sc)   # мурунку да жарык сцена болсо — жылбайт
         xe = "0" if prev_light else f"if(lt(t\\,{a+0.3:.2f})\\,1080*pow(1-(t-{a:.2f})/0.3\\,2)\\,0)"
-        ch.append(f"[{cur}][bg{i}]overlay=x='{xe}':y=0:shortest=1:enable='between(t\\,{a}\\,{b})'[v{n}]"); cur = f"v{n}"
+        xy = f"x=0:y='{xe.replace('1080', '1920')}'" if AKM else f"x='{xe}':y=0"
+        ch.append(f"[{cur}][bg{i}]overlay={xy}:shortest=1:enable='between(t\\,{a}\\,{b})'[v{n}]"); cur = f"v{n}"
 if PIPS:
     fy = P.get("face_y", 120); ch_h = int(1080 * h / w)
     ch.append(f"[pipsrc]crop=1080:{ch_h}:0:{fy},scale={w}:{h},format=yuva420p[pc0];movie={mkp}:loop=0,setpts=N/30/TB,format=gray,scale={w}:{h}[mk];[pc0][mk]alphamerge,split={len(PIPS)}" + "".join(f"[pc{i+1}]" for i in range(len(PIPS))))
