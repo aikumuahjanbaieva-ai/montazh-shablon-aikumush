@@ -276,8 +276,124 @@ def el_scene(e):  # толук экран: караңгы фон, видео т�
     ev(s + .2, z, text(540, 330 + fs * .7, big, FC, fs, AC, IN + POP + r"\pos(" + f"540,{330 + fs*.7:.0f}" + ")"), 6)
     if e.get("under"): ev(s + .4, z, text(540, 330 + fs * 1.35, e["under"].upper(), FM, 40, GR, IN + mv(540, 330 + fs * 1.35, 30)), 6)
     busy_sub.append((s, z))
+# ---------------- ТОЛУК ЭКРАН ЗАСТАВКАЛАР (cover): сары фон, блог темасындагы анимациялар ----------------
+HEART = "m 50 92 b 12 62 0 44 0 27 b 0 11 12 0 27 0 b 38 0 46 7 50 15 b 54 7 62 0 73 0 b 88 0 100 11 100 27 b 100 44 88 62 50 92"
+PLAY = "m 0 0 l 62 36 l 0 72"
+PERSON = "m 0 100 b 0 62 22 50 50 50 b 78 50 100 62 100 100 l 0 100 m 50 0 b 64 0 74 10 74 24 b 74 38 64 48 50 48 b 36 48 26 38 26 24 b 26 10 36 0 50 0"
+CAMERA = "m 0 14 b 0 6 6 0 14 0 l 96 0 b 104 0 110 6 110 14 l 110 76 b 110 84 104 90 96 90 l 14 90 b 6 90 0 84 0 76 l 0 14 m 118 30 l 150 10 l 150 80 l 118 60"
+CUT = "m 0 0 l 150 0 l 150 22 l 0 22 m 0 40 l 95 40 l 95 62 l 0 62 m 0 80 l 125 80 l 125 102 l 0 102 m 108 -14 l 118 -14 l 118 116 l 108 116"
+def cv_bg(s, z, holes=""):
+    ev(s, z, r"{\an7\p1\bord0\shad0\1c" + AC + r"\move(0,1920,0,0,0,220)\fad(0,160)}m 0 0 l 1080 0 l 1080 1920 l 0 1920 " + holes, 30)
+    for (x, y, r, d) in ((900, 380, 260, 0), (160, 1500, 330, .1), (980, 1700, 180, .2)):  # декор тегеректер
+        ev(s + .15 + d, z, shape(x, y, circ(r), WH, r"\fscx60\fscy60\t(0,600,\fscx100\fscy100)\fad(200,160)", "C8"), 31)
+    sfx(s, "whoosh", .3); sfx(max(s, z - .25), "whoosh", .18, True)
+    busy_sub.append((s, z))
+def cv_lines(s, z, lines, y0=300, maxw=900, maxfs=170, tag=None):
+    y = y0
+    if tag:
+        tg = tag.upper(); w = tw(tg, FILE[FX], 38) + 64
+        ev(s + .15, z, shape(540, y - 40, rr(w, 66, 33), DK, r"\fad(120,160)" + POP), 33)
+        ev(s + .15, z, text(540, y - 40, tg, FX, 38, AC, r"\fad(120,160)" + POP), 34); y += 70
+    for i, ln in enumerate(lines):
+        ln = ln.upper(); fs = min(maxfs, int(maxw / max(tw(ln, FILE[FC], 100) / 100, .1)))
+        a = s + .2 + i * .18
+        ev(a, z, text(540, y + fs * .5, ln, FC, fs, DK, r"\fad(100,160)\fscx120\fscy120\t(0,180,\fscx100\fscy100)\pos(" + f"540,{y + fs*.5:.0f}" + ")"), 34)
+        y += fs * .98
+    return y
+def hearts(s, z, x, y, n=6, rise=420):
+    for i in range(n):
+        a = s + .3 + i * .32
+        if a + .9 > z: break
+        dx = (-1) ** i * (20 + 15 * (i % 3)); sc = 45 + 15 * (i % 3)
+        ev(a, min(z, a + 1.3), r"{\an5\p1\bord0\shad0\1c" + (WH if i % 2 else DK) + r"\move(" + f"{x},{y},{x+dx},{y-rise}" + r")\fscx" + str(sc) + r"\fscy" + str(sc) + r"\fad(80,400)}" + HEART, 38)
+def el_cover(e):
+    s, z = e["s"], e["e"]; k = e.get("kind", "blog"); lines = e.get("lines", [])
+    if k == "blog":  # телефон — экранда сиз, REC, жүрөкчөлөр
+        px, py, pw, ph = 330, 690, 420, 800
+        sx, sy, sw, sh = px + 20, py + 20, pw - 40, ph - 40
+        cv_bg(s, z, rr_rev(px, py, pw, ph, 64))
+        SCN.append((s + .22, z - .1, sx, sy, sw, sh))
+        ev(s + .22, z, r"{\an7\p1\bord0\shad0\pos(" + f"{px},{py}" + r")\1c" + DK + r"\fad(0,160)}" + rr(pw, ph, 64) + " " + rr_rev(20, 20, sw, sh, 46), 35)
+        ev(s + .35, z, shape(540, py + 38, rr(120, 26, 13), DK), 36)
+        ev(s + .4, z, shape(sx + 95, sy + 70, rr(140, 54, 27), DK, r"\fad(120,160)" + POP, "30"), 36)
+        for j in range(int((z - s) / .5) + 1):
+            a = s + .4 + j * .5
+            if a < z: ev(a, min(z, a + .3), shape(sx + 50, sy + 70, circ(11), AC), 37)
+        ev(s + .4, z, text(sx + 110, sy + 70, "REC", FX, 30, WH, r"\fad(120,160)"), 37)
+        ev(s + .7, z, shape(540, sy + sh - 90, circ(44), WH, r"\fad(120,160)" + POP, "20"), 36)
+        ev(s + .7, z, shape(546, sy + sh - 90, PLAY, DK, r"\fscx60\fscy60\fad(120,160)" + POP), 37)
+        hearts(s, z, px + pw - 40, sy + sh - 120, 6, 380)
+        cv_lines(s, z, lines, 150, 900, 160, e.get("tag"))
+    elif k == "dm":  # директке билдирүүлөр агылат
+        px, py, pw, ph = 250, 700, 580, 820
+        cv_bg(s, z)
+        cv_lines(s, z, lines, 170, 900, 170, e.get("tag"))
+        ev(s + .2, z, shape(540, py + ph / 2, rr(pw, ph, 64), DK, r"\fad(100,160)" + mv(540, py + ph / 2, 80, 260)), 32)
+        ev(s + .2, z, shape(540, py + ph / 2, rr(pw - 36, ph - 36, 48), WH, r"\fad(100,160)" + mv(540, py + ph / 2, 80, 260)), 33)
+        ev(s + .3, z, text(px + 60, py + 80, e.get("head", "Директ"), FX, 40, DK, r"\fad(100,160)", 4), 34)
+        msgs = e.get("msgs", [])
+        for i, m in enumerate(msgs[:4]):
+            a = s + .45 + i * .42; y = py + 200 + i * 150; w = min(pw - 90, tw(m, FILE[FM], 40) + 60)
+            sfx(a, "pop", .2, True)
+            ev(a, z, shape(px + 50 + w / 2, y, rr(w, 112, 32), "&HEDEDED&", r"\fad(80,160)" + POP), 34)
+            ev(a, z, text(px + 80, y, m, FM, 40, DK, r"\fad(80,160)", 4), 35)
+        bx, by = px + pw - 40, py + 20; n = e.get("count", 99)
+        for j in range(12):
+            a = s + .35 + j * .12; b = a + .12 if j < 11 else z
+            v = round(n * (j + 1) / 12); lab = f"{v}+" if j == 11 else str(v)
+            ev(a, b, shape(bx, by, circ(52), DK, POP if j == 0 else ""), 36)
+            ev(a, b, text(bx, by, lab, FC, 52, AC), 37)
+    elif k == "steps":  # 3 плитка: иконка + сөз
+        cv_bg(s, z)
+        y = cv_lines(s, z, lines, 230, 900, 190, e.get("tag")) + 60
+        icons = {"camera": CAMERA, "cut": CUT, "people": PERSON, "heart": HEART, "play": PLAY}
+        for i, it in enumerate(e.get("items", [])[:4]):
+            a = s + .4 + i * .38; cy = y + 110 + i * 240; sfx(a, "pop", .22, True)
+            ev(a, z, shape(540, cy, rr(860, 200, 44), WH, r"\fad(80,160)\move(" + f"1400,{cy:.0f},540,{cy:.0f}" + ",0,240)"), 33)
+            ev(a + .15, z, shape(210, cy, circ(70), DK, r"\fad(80,160)" + POP), 34)
+            ev(a + .15, z, shape(210, cy, icons.get(it.get("icon", "play"), PLAY), AC, r"\fscx45\fscy45\fad(150,160)"), 35)
+            ev(a + .1, z, text(320, cy, it["text"].upper(), FC, 100, DK, r"\fad(80,160)", 4), 35)
+            ev(a + .1, z, text(900, cy, f"0{i+1}", FC, 70, "&HC8C8C8&", r"\fad(80,160)", 6), 35)
+    elif k == "followers":  # аватар-терезе + санак + адамчалар
+        cv_bg(s, z, rr_rev(300, 560, 480, 480, 240))
+        SCN.append((s + .22, z - .1, 300, 560, 480, 480))
+        ev(s + .25, z, r"{\an7\p1\bord14\shad0\pos(0,0)\1a&HFF&\3c" + DK + r"\fad(0,160)}" + rr_rev(300, 560, 480, 480, 240), 35)
+        cv_lines(s, z, lines, 150, 900, 150, e.get("tag"))
+        pos = [(200, 640), (880, 620), (150, 900), (930, 920), (230, 1150), (850, 1170), (540, 480)]
+        for i, (x, y) in enumerate(pos):
+            a = s + .5 + i * .2
+            ev(a, z, shape(x, y, circ(52), WH, r"\fad(80,160)" + POP), 34)
+            ev(a, z, shape(x, y + 4, PERSON, DK, r"\fscx55\fscy55\fad(80,160)" + POP), 35)
+        n = int(str(e.get("value", "100")).rstrip("+")); cy = 1270
+        for j in range(13):
+            a = s + .4 + j * .08; b = a + .08 if j < 12 else z
+            ev(a, b, text(540, cy, str(round(n*j/12)) + ("+" if j == 12 and "+" in str(e.get("value", "")) else ""), FC, 190, DK, POP if j == 12 else ""), 34)
+        sfx(s + 1.4, "ding", .2, True)
+        if e.get("label"):
+            lb = e["label"].upper(); w = tw(lb, FILE[FX], 46) + 70
+            ev(s + .6, z, shape(540, cy + 140, rr(w, 80, 40), DK, r"\fad(100,160)" + POP), 34)
+            ev(s + .6, z, text(540, cy + 140, lb, FX, 46, AC, r"\fad(100,160)" + POP), 35)
+    elif k == "live":  # эфир: видео терезе + ЭФИР белги + плашкалар
+        wx, wy, ww, wh = 220, 560, 640, 760
+        cv_bg(s, z, rr_rev(wx, wy, ww, wh, 50))
+        SCN.append((s + .22, z - .1, wx, wy, ww, wh))
+        ev(s + .25, z, r"{\an7\p1\bord12\shad0\pos(0,0)\1a&HFF&\3c" + DK + r"\fad(0,160)}" + rr_rev(wx, wy, ww, wh, 50), 35)
+        cv_lines(s, z, lines, 140, 900, 160, e.get("tag"))
+        lb = e.get("badge", "ЭФИР").upper(); w = tw(lb, FILE[FX], 40) + 100
+        ev(s + .35, z, shape(wx + 40 + w / 2, wy + 60, rr(w, 70, 35), DK, r"\fad(100,160)" + POP), 36)
+        ev(s + .35, z, text(wx + 90, wy + 60, lb, FX, 40, WH, r"\fad(100,160)", 4), 37)
+        for j in range(int((z - s) / .5) + 1):
+            a = s + .35 + j * .5
+            if a < z: ev(a, min(z, a + .3), shape(wx + 66, wy + 60, circ(12), AC), 37)
+        hearts(s, z, wx + ww - 70, wy + wh - 80, 7, 500)
+        chips = e.get("chips", [])
+        xs = [540] if len(chips) == 1 else [540 - 220, 540 + 220] if len(chips) == 2 else [200, 540, 880]
+        for i, c in enumerate(chips[:3]):
+            a = s + .6 + i * .3; c = c.upper(); w = min(330, tw(c, FILE[FX], 40) + 70); sfx(a, "pop", .2, True)
+            ev(a, z, shape(xs[i], wy + wh + 100, rr(w, 86, 43), WH, r"\fad(80,160)" + POP), 34)
+            ev(a, z, text(xs[i], wy + wh + 100, c, FX, 40, DK, r"\fad(80,160)" + POP), 35)
 EL = {"title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
-      "stat": el_stat, "dots": el_dots, "calendar": el_calendar, "stamp": el_stamp, "card": el_card, "scene": el_scene}
+      "stat": el_stat, "dots": el_dots, "calendar": el_calendar, "stamp": el_stamp, "card": el_card, "scene": el_scene, "cover": el_cover}
 for e in P.get("items", []):
     EL[e["type"]](e)
     if e["type"] in ("comment", "stamp", "checklist", "calendar"): busy_sub.append((e["s"], e["e"]))
@@ -325,7 +441,8 @@ for f in P.get("fx", []):
     cur = f"v{n}"
 for (s, z, wx, wy, ww, wh) in SCN:
     n += 1; en = f"between(t\\,{s}\\,{z})"
-    chain.append(f"[{cur}]split[a{n}][b{n}];[b{n}]crop=1080:{int(1080*wh/ww)}:0:{int(P.get('face_y', 200))},scale={ww}:{wh}[w{n}];[a{n}][w{n}]overlay={wx}:{wy}:enable='{en}'[v{n}]")
+    ch = min(int(1080 * wh / ww), 1920); cw = int(ch * ww / wh) // 2 * 2; cy_ = min(int(P.get('face_y', 200)), 1920 - ch)
+    chain.append(f"[{cur}]split[a{n}][b{n}];[b{n}]crop={cw}:{ch}:{(1080-cw)//2}:{cy_},scale={ww}:{wh}[w{n}];[a{n}][w{n}]overlay={wx}:{wy}:enable='{en}'[v{n}]")
     cur = f"v{n}"
 chain.append(f"[{cur}]subtitles={here('subs.ass')}:fontsdir={FD}[v]")
 # үндөр: негизги үн ар бир 2 сек ичинде бирден ашпайт; топтук (басуу, ✓) — жеңил. Жалпы саны ≈ 8–10 / 40 сек
