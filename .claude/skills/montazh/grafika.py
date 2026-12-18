@@ -335,7 +335,7 @@ if P.get("sfx", True):
         if grp or a - last >= 2.0:
             keep.append((a, nm, vol))
             if not grp: last = a
-    au = ["[0:a]loudnorm=I=-14:TP=-1.5[a0]"]
+    au = ["[0:a]loudnorm=I=-14:TP=-1.5,aresample=48000[a0]"]  # aresample: loudnorm 192kHz берет, amix үндү эрте кесип салат
     for i, (a, nm, vol) in enumerate(keep):
         ms = int(a * 1000); au.append(f"amovie={SFXD}/{nm}.wav,adelay={ms}|{ms},volume={vol}[s{i}]")
     ins = "[a0]" + "".join(f"[s{i}]" for i in range(len(keep)))
