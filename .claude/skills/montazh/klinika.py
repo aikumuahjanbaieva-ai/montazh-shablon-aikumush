@@ -215,6 +215,7 @@ def el_list(e):  # видео карточкада + ылдыйда тизме �
         a = it["t"]; b = items[i + 1]["t"] if i + 1 < len(items) else z; yy = y0 + i * 112
         sfx(a, "pop", .22, True)
         bd = it.get("badge", f"{i+1:02d}"); fs = 44 if len(it["text"]) < 24 else 36
+        if it.get("right"): fs = min(fs, 38)
         sh = r"\blur16"
         fill(a, z, rr(x, yy + 10, w, 92, 24), NAVY, sh + r"\fad(150,150)" + mv(0, 0, 0, 20, 220), 3, "E0")
         if AKM:  # активдүү — кочкул көк + сары номер; кийин — ак + сары сол тилке
@@ -227,6 +228,11 @@ def el_list(e):  # видео карточкада + ылдыйда тизме �
             txt(b, z, x + 48, yy + 46, bd, FE, 28, NAVY, 5, r"\fad(0,150)")
             txt(a, b, x + 100, yy + 46, it["text"], FE, fs, WH, 4, r"\fad(150,0)" + mv(x + 100, yy + 46, 0, 20, 220))
             txt(b, z, x + 100, yy + 46, it["text"], FE, fs, NAVY, 4, r"\fad(0,150)")
+            if it.get("right"):  # оң жакта сары плашка (мисалы, текшерүү ыкмасы)
+                rt = it["right"]; pw = tw(rt, FE, 28) + 44; ra = a + it.get("right_dt", .35)
+                fill(ra, z, rr(x + w - 22 - pw, yy + 21, pw, 50, 25), ACC, r"\fad(150,150)" + mv(0, 0, 30, 0, 200), 6)
+                txt(ra, z, x + w - 22 - pw / 2, yy + 46, rt, FE, 28, ON, 5, r"\fad(150,150)" + mv(x + w - 22 - pw / 2, yy + 46, 30, 0, 200), 7)
+                sfx(ra, "click", .18, True)
             continue
         # көк (активдүү) → ак
         fill(a, b, rr(x, yy, w, 92, 24), BLUE, r"\fad(150,0)" + mv(0, 0, 0, 20, 220), 4)
@@ -238,18 +244,66 @@ def el_list(e):  # видео карточкада + ылдыйда тизме �
         txt(a, b, x + 100, yy + 46, it["text"], FE, fs, WH, 4, r"\fad(150,0)" + mv(x + 100, yy + 46, 0, 20, 220))
         txt(b, z, x + 100, yy + 46, it["text"], FE, fs, NAVY, 4, r"\fad(0,150)")
 
-def el_chips(e):  # видеонун үстүндө ылдыйда ак плашкалар
-    s, z = e["s"], e["e"]; items = e["items"]; y = e.get("y", 1400)
+def el_chips(e):  # видеонун үстүндө ылдыйда плашкалар (тигинен же "row": true — бир катарда)
+    s, z = e["s"], e["e"]; items = e["items"]; y = e.get("y", 1400); row = e.get("row")
+    ws_ = [tw(it["text"], FE, 42) + 130 for it in items]; xx = 540 - (sum(ws_) + 20 * (len(ws_) - 1)) / 2
     for i, it in enumerate(items):
-        a = it["t"]; tx = it["text"]; w = tw(tx, FE, 42) + 130; cx = 540; yy = y + i * 108
+        a = it["t"]; tx = it["text"]; w = ws_[i]; cx = (xx + w / 2) if row else 540; yy = y if row else y + i * 108
+        if row: xx += w + 20
         sfx(a, "pop", .2, True)
         fill(a, z, rr(cx - w/2, yy + 10, w, 88, 44), NAVY, r"\blur14\fad(150,150)", 3, "C0")
-        fill(a, z, rr(cx - w/2, yy, w, 88, 44), NAVY if AKM else WH, r"\fad(150,150)" + POP.replace("60", "85"), 4)
-        if AKM: ev(a, z, r"{\an5\p1\bord0\shad0\1c" + ACC + r"\pos(" + f"{cx - w/2 + 50:.0f},{yy+44}" + r")\fad(150,150)" + POP + "}" + circ(15, 15, 15), 5)
+        fill(a, z, rr(cx - w/2, yy, w, 88, 44), NAVY if AKM else WH, r"\fad(150,150)" + mv(0, 0, 0, 24, 220), 4)
+        if AKM: ev(a, z, r"{\an5\p1\bord0\shad0\1c" + ACC + r"\fad(150,150)" + mv(cx - w/2 + 50, yy + 44, 0, 24, 220) + POP + "}" + circ(15, 15, 15), 5)
         else: ev(a, z, r"{\an5\p1\bord5\shad0\1a&HFF&\3c" + BLUE + r"\pos(" + f"{cx - w/2 + 50:.0f},{yy+44}" + r")\fad(150,150)}" + circ(18, 18, 18), 5)
-        txt(a, z, cx - w/2 + 92, yy + 45, tx, FE, 42, WH if AKM else NAVY, 4, r"\fad(150,150)")
+        txt(a, z, cx - w/2 + 92, yy + 45, tx, FE, 42, WH if AKM else NAVY, 4, r"\fad(150,150)" + mv(cx - w/2 + 92, yy + 45, 0, 24, 220))
 
-EL = {"hook": el_hook, "section": el_section, "scene": el_scene, "list": el_list, "chips": el_chips}
+# --- ыкма иконкалары (cx, cy борбору, ~130px) ---
+def _arc(cx, cy, r, a0, a1, n=4):  # жаа (артка кайтуучу ачык сызык)
+    pts = [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+    return line(*pts)
+def mi_probe(s, z, cx, cy):   # УЗИ датчиги + толкундар
+    stroke(s, z, rr(cx - 28, cy - 80, 56, 90, 22), NAVY, 8, FIN, 6)
+    fill(s, z, rr(cx - 46, cy + 4, 92, 30, 12), ACC, FIN, 6); stroke(s, z, rr(cx - 46, cy + 4, 92, 30, 12), NAVY, 8, FIN, 7)
+    for k, r in enumerate([34, 56, 78]):
+        stroke(s + .2 + k * .15, z, _arc(cx, cy + 20, r, 55, 125, 6), NAVY, 7, FIN, 6)
+def mi_ring(s, z, cx, cy):    # томография (шакек + стол)
+    stroke(s, z, circ(cx, cy - 15, 68), NAVY, 9, FIN, 6); fill(s, z, circ(cx, cy - 15, 40), ACC, FIN, 6); stroke(s, z, circ(cx, cy - 15, 40), NAVY, 8, FIN, 7)
+    stroke(s + .2, z, line((cx - 95, cy + 72), (cx + 95, cy + 72)), NAVY, 9, FIN, 6); stroke(s + .2, z, line((cx - 60, cy + 72), (cx - 60, cy + 95)) + line((cx + 60, cy + 72), (cx + 60, cy + 95)), NAVY, 7, FIN, 6)
+def mi_xray(s, z, cx, cy):    # рентген (алкак + кабыргалар)
+    stroke(s, z, rr(cx - 62, cy - 80, 124, 160, 16), NAVY, 8, FIN, 6)
+    fill(s + .15, z, rr(cx - 5, cy - 62, 10, 124, 5), ACC, FIN, 6)
+    for k in range(4):
+        yy = cy - 45 + k * 30
+        stroke(s + .2 + k * .08, z, _arc(cx - 8, yy + 26, 42, 200, 255, 3) + _arc(cx + 8, yy + 26, 42, 285, 340, 3), NAVY, 7, FIN, 6)
+def mi_scope(s, z, cx, cy):   # эндоскоп/гастроскоп (ийри түтүк + линза)
+    p = [(cx - 70, cy - 70), (cx - 70, cy - 10), (cx - 20, cy + 10), (cx + 20, cy - 20), (cx + 60, cy - 10), (cx + 60, cy + 40)]
+    stroke(s, z, line(*p), NAVY, 10, r"\fad(200,150)\clip(0,0,0,1920)\t(0,600,\clip(0,0,1080,1920))", 6)
+    fill(s, z, rr(cx - 90, cy - 105, 40, 44, 10), ACC, FIN, 6); stroke(s, z, rr(cx - 90, cy - 105, 40, 44, 10), NAVY, 7, FIN, 7)
+    fill(s + .5, z, circ(cx + 60, cy + 58, 20), ACC, FIN, 7); stroke(s + .5, z, circ(cx + 60, cy + 58, 20), NAVY, 7, FIN, 8)
+def mi_vessel(s, z, cx, cy):  # ангиография (бутактуу тамыр)
+    stroke(s, z, line((cx, cy + 90), (cx, cy + 10), (cx - 55, cy - 50), (cx - 70, cy - 90)), NAVY, 9, r"\fad(200,150)\clip(0,0,1080,1920)", 6)
+    stroke(s + .2, z, line((cx, cy + 10), (cx + 45, cy - 40), (cx + 70, cy - 85)) + line((cx - 55, cy - 50), (cx - 20, cy - 90)) + line((cx + 45, cy - 40), (cx + 85, cy - 30)), NAVY, 7, FIN, 6)
+    fill(s + .45, z, circ(cx, cy + 10, 14), ACC, FIN, 7)
+MICON = {"probe": mi_probe, "ring": mi_ring, "xray": mi_xray, "scope": mi_scope, "vessel": mi_vessel}
+
+def el_method(e):  # жарык сцена: ОРГАН (чоң) + ыкмалардын карточкалары бирден чыгат
+    s, z = e["s"], e["e"]; SCENES.append((s, z)); sfx(s, "whoosh", .18)
+    txt(s + .15, z, 540, 330, e.get("label", "ОРГАН"), FE, 30, GRY, 5, FIN + mv(540, 330, 0, 20, 300))
+    org = e["organ"]; fs = min(86, int(86 * 900 / max(tw(org, FBK, 86), 1)))
+    txt(s + .2, z, 540, 420, org, FBK, fs, NAVY, 5, FIN + mv(540, 420, 0, 30, 300))
+    fill(s + .45, z, rr(490, 420 + fs * .62, 100, 10, 5), ACC, r"\fad(0,150)\fscx0\t(0,300,\fscx100)", 6)
+    ms = e["methods"]; n = len(ms); cw, ch, gap = (300 if n < 3 else 280), 330, 26
+    x0 = 540 - (n * cw + (n - 1) * gap) / 2; y0 = 600
+    for i, m in enumerate(ms):
+        a = m["t"]; b = ms[i + 1]["t"] if i + 1 < n else z; x = x0 + i * (cw + gap)
+        sfx(a, "pop", .22, True)
+        card(a, z, x, y0, cw, ch, 32, r"\fad(150,150)" + mv(0, 0, 0, 30, 250), 3)
+        ev(a, b, r"{\an7\p1\bord6\shad0\1a&HFF&\3c" + ACC + r"\pos(0,0)\fad(150,0)}" + rr(x, y0, cw, ch, 32), 5)
+        MICON[m["icon"]](a + .1, z, x + cw / 2, y0 + 140)
+        lb = m["text"]; lf = min(36, int(36 * (cw - 30) / max(tw(lb, FE, 36), 1)))
+        txt(a + .15, z, x + cw / 2, y0 + ch - 48, lb, FE, lf, NAVY, 5, FIN)
+
+EL = {"method": el_method, "hook": el_hook, "section": el_section, "scene": el_scene, "list": el_list, "chips": el_chips}
 for e in P["items"]: EL[e["type"]](e)
 
 def inany(x, rngs): return any(a <= x < b for a, b in rngs)
