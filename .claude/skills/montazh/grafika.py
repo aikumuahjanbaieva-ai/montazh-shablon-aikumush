@@ -7,7 +7,14 @@
 import json, os, sys, subprocess, math
 
 P = json.load(open(sys.argv[1], encoding="utf-8"))
-NEONSTYLE = P.get("style") == "neon"   # көк неон стили: толук экран иконкалар + жумшак субтитр
+NEONSTYLE = P.get("style") == "neon"
+# неон түстөрү: "palette":"teal" — клиника түстөрү (бирюза/деңиз-көк/жалбыз), демейки — көк + сары
+NPAL = {"c1": "3C8CFF", "c2": "62DCFF", "c3": "E6FAFF", "sub": "5EC8FF", "y1": "FF9F1A", "y2": P.get("accent", "FFD23F"), "y3": "FFF6CC",
+        "line": "E3B865", "bg": (4, 22, 14, 52, 42, 120), "star": (170, 215, 255)}
+if P.get("palette") == "teal":
+    NPAL.update({"c1": "1FA3A8", "c2": "5FE0D2", "c3": "E8FFFB", "sub": "7FE3D6", "y1": "2F7FD0", "y2": "6FB6FF", "y3": "E6F3FF",
+                 "line": "6FD9C8", "bg": (2, 8, 24, 92, 34, 96), "star": (170, 240, 230)})
+NPAL.update(P.get("neon_colors", {}))   # көк неон стили: толук экран иконкалар + жумшак субтитр
 OUT = os.path.dirname(os.path.abspath(sys.argv[1]))   # subs.ass, vf.txt — plan.json жанында
 def here(f): return f if os.path.isabs(f) else os.path.join(OUT, f)
 FD = os.path.expanduser(P.get("fonts", "~/.fonts"))
@@ -145,7 +152,7 @@ if it:
 
 # ---------------- 2. ПРОГРЕСС-ЛИНИЯ ----------------
 if P.get("progress", True):
-    py, pw, ph, pc = (200, 960, 4, col("E3B865")) if NEONSTYLE else (1562, 820, 8, AC)
+    py, pw, ph, pc = (200, 960, 4, col(NPAL["line"])) if NEONSTYLE else (1562, 820, 8, AC)
     ev(T0, END, r"{\an7\p1\bord0\shad0\pos(60," + str(py) + r")\1c" + WH + r"\1a&HB0&}" + rr(pw, ph, ph / 2), 3)
     ev(T0, END, r"{\an7\p1\bord0\shad0\pos(60," + str(py) + r")\1c" + pc + r"\fscx0\t(0," + str(int((END - T0) * 1000)) + r",\fscx100)}" + rr(pw, ph, ph / 2), 4)
 
@@ -368,8 +375,8 @@ ICONS = {  # ар бири: [(жол, кечигүү, жоголуу)] — 400x4
                      + _b((95, 250), (95, 330, 185, 330, 185, 270)) + _c(185, 262, 9), 0, None),
                     (_rect(300, 120, 80, 150) + _b((405, 165), (425, 185, 425, 205, 405, 225)) + _b((425, 145), (460, 180, 460, 210, 425, 245)), .5, None)],
 }
-NC1, NC2, NC3, NSUB = col("3C8CFF"), col("62DCFF"), col("E6FAFF"), col("5EC8FF")
-NY1, NY2, NY3 = col("FF9F1A"), col(P.get("accent", "FFD23F")), col("FFF6CC")   # сары неон (колдонуучунун акценти) — иконканын «y» бөлүктөрү
+NC1, NC2, NC3, NSUB = col(NPAL["c1"]), col(NPAL["c2"]), col(NPAL["c3"]), col(NPAL["sub"])
+NY1, NY2, NY3 = col(NPAL["y1"]), col(NPAL["y2"]), col(NPAL["y3"])   # сары неон (колдонуучунун акценти) — иконканын «y» бөлүктөрү
 def el_neon(e):
     s, z = e["s"], e["e"]; NEON.append((s, z)); sfx(s + .02, "whoosh", .22)
     SC = e.get("scale", 1.3); ox, oy = 540 - 200 * SC, e.get("iy", 300); cy = oy + 200 * SC; ZS = r"\fscx" + str(int(SC*100)) + r"\fscy" + str(int(SC*100))
@@ -416,7 +423,7 @@ for i, w in enumerate(ws):
 if cur: blocks.append(cur)
 SF = 76
 if NEONSTYLE:  # жумшак субтитр: кичине тамга, айтылган — ак, айтыла элек — күңүрт, ачкыч сөз — алтын
-    GOLD = col("E3B865")
+    GOLD = col(NPAL["line"])
     for b in blocks:
         s0 = b[0]["s"]; nb = [y for a, z, y in NEON_SUBY if a <= s0 < z]; yy = nb[0] if nb else 1340
         full = " ".join(x["w"] for x in b); fs = min(58, int(58 * 820 / max(tw(full, FILE[FX], 58), 1)))
@@ -472,11 +479,11 @@ if NEON:  # көк фон (жылдыздар менен) — PIL менен б�
     for y in range(1920):
         for x in range(0, 1080):
             d = math.hypot((x - 540) / 1.1, y - 620) / 1300; k = max(0, 1 - d) ** 1.6; v = y / 1920
-            px[x, y] = (int(4 + 22*k), int(14 + 52*k - 6*v), int(42 + 120*k - 18*v))
+            r0, rk, g0, gk, b0, bk = NPAL["bg"]; px[x, y] = (int(r0 + rk*k), int(g0 + gk*k - 6*v), int(b0 + bk*k - 18*v))
     st = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0)); dr = ImageDraw.Draw(st)
     for _ in range(140):
         x, y, r = random.randint(0, 1079), random.randint(0, 1919), random.choice([1, 1, 1.5, 2, 2.5])
-        dr.ellipse([x - r, y - r, x + r, y + r], fill=(170, 215, 255, random.randint(60, 200)))
+        dr.ellipse([x - r, y - r, x + r, y + r], fill=tuple(NPAL["star"]) + (random.randint(60, 200),))
     bg = Image.alpha_composite(bg.convert("RGBA"), st.filter(ImageFilter.GaussianBlur(.6))).convert("RGB")
     bgp = here("neon_bg.png"); bg.save(bgp); n += 1
     en = "+".join(f"between(t\\,{a}\\,{b})" for a, b in NEON)
