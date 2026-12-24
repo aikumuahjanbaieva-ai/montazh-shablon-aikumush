@@ -409,7 +409,25 @@ def el_neon(e):
         ev(s + .5, z, r"{\an5\fn" + FX + r"\fs40\bord0\shad0\1c" + NSUB + r"\fad(200,150)" + mv(540, yy, 20, 300) + "}" + e["small"], 8)
     NEON_SUBY.append((s, z, ty + (len(big) - 1) * fs * 1.12 + fs * .85 + 190))
 NEON_SUBY = []
-EL = {"neon": el_neon, "hook": el_hook, "title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
+def el_methodbar(e):  # үстүнкү катар: методдор тизмеси, айтылганда ошол плашка жанат («тандоо»)
+    s, z = e["s"], e["e"]; fs = e.get("fs", 30); cy = e.get("y", 140); h = int(fs * 1.75); pad = int(fs * e.get("pad", .5)); gap = e.get("gap", 10)
+    its = e["items"]; ws = [tw(x["name"].upper(), FILE[FC], fs) + 2 * pad for x in its]
+    x = 540 - (sum(ws) + gap * (len(ws) - 1)) / 2
+    acc = col(e.get("color", P.get("accent", "5FD3C4"))); dark = col(e.get("dark", "0D3B46"))
+    allt = sorted(t for it in its for t in it["at"])
+    for it, w in zip(its, ws):
+        cx = x + w / 2; nm = it["name"].upper()
+        ev(s, z, shape(cx, cy, rr(w, h, h / 2), dark, IN, "50"), 20)                                     # өчүк плашка
+        ev(s, z, text(cx, cy, nm, FC, fs, WH, IN + r"\1a&H70&\shad0"), 22)
+        ats = sorted(it["at"])
+        if ats: ev(ats[0], z, r"{\an5\p1\shad0\bord2.5\1a&HFF&\3c" + acc + r"\pos(" + f"{cx:.0f},{cy}" + r")\fad(150,160)}" + rr(w, h, h / 2), 21)   # айтылган — контур калат
+        for t0 in ats:
+            nx = [t for t in allt if t > t0 + .05]; t1 = min(t0 + e.get("hold", 2.0), nx[0] if nx else z, z)
+            ev(t0, t1, shape(cx, cy, rr(w, h, h / 2), acc, r"\fad(60,180)" + POP + r"\blur1"), 23)       # жанган плашка
+            ev(t0, t1, text(cx, cy, nm, FC, fs, dark, r"\fad(60,180)" + POP + r"\shad0"), 24)
+            sfx(t0, "pop", .16, True)
+        x += w + gap
+EL = {"methodbar": el_methodbar, "neon": el_neon, "hook": el_hook, "title": el_title, "counter": el_counter, "chips": el_chips, "checklist": el_checklist, "comment": el_comment,
       "stat": el_stat, "dots": el_dots, "calendar": el_calendar, "stamp": el_stamp, "card": el_card, "scene": el_scene}
 for e in P.get("items", []):
     EL[e["type"]](e)
