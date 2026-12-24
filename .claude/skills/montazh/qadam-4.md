@@ -1,7 +1,8 @@
 ## 5. Эскиз → рендер
 1. Рендерден мурун: 8–10 кадрды (заставка, ар бир графика, аягы) бир сүрөткө чогулт (`Эскиздер/<аты>_эскиз.jpg`) → commit + push → шилтеме бер: «Ачып караңыз. Баары жакшы болсо — "ок" деп жазыңыз».
 2. «ок» дегенден кийин гана толук рендер (графика + үн эффекттери бир жолу):
-   `ffmpeg -i work/cut.mp4 -filter_complex_script work/vf.txt -map "[v]" -map "[a]" -r 30 -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k Даяр/<аты>_v1.mp4`
+   `ffmpeg -i work/cut.mp4 -filter_complex_script work/vf.txt -map "[v]" -map "[a]" -r 30 -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -shortest Даяр/<аты>_v1.mp4`
+   Рендерден кийин текшер: үн менен видеонун узундугу бирдей болсун (ffprobe stream duration).
 3. Файл → `Даяр/<аты>_v1.mp4`. Ар бир оңдоо — жаңы версия (_v2, _v3). Эскилерин өчүрбө.
 4. Файл 95 МБ'дан ашпасын (GitHub чеги 100 МБ) — ашса `-crf` көбөйт.
 5. commit + push, анан түз шилтеме бер жана түшүндүр:
