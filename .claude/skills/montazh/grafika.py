@@ -464,7 +464,7 @@ EL = {"methodbar": el_methodbar, "neon": el_neon, "hook": el_hook, "title": el_t
       "stat": el_stat, "dots": el_dots, "calendar": el_calendar, "stamp": el_stamp, "card": el_card, "scene": el_scene}
 for e in P.get("items", []):
     EL[e["type"]](e)
-    if e["type"] in ("comment", "stamp", "checklist", "calendar"): busy_sub.append((e["s"], e["e"]))
+    if e["type"] in ("comment", "stamp", "checklist", "calendar") or (P.get("no_dup", True) and e["type"] in ("title", "neon")): busy_sub.append((e["s"], e["e"]))   # бир сөз эки жолу жазылбасын
 
 # ---------------- 4. СУБТИТР: айтылган сөз ак, айтыла элек — күңүрт, ачкыч сөз сары плашкада ----------------
 ws = [w for w in words if w["s"] >= T0 - .05]
@@ -476,11 +476,13 @@ for i, w in enumerate(ws):
     if len(cur) == 4 or gap > .45 or w["w"][-1:] in ".,!?:;": blocks.append(cur); cur = []
 if cur: blocks.append(cur)
 SF = 76
+CAPS = P.get("sub_style") == "caps"; FSK = P.get("fsk", 1.0)
 if NEONSTYLE:  # жумшак субтитр: кичине тамга, айтылган — ак, айтыла элек — күңүрт, ачкыч сөз — алтын
     GOLD = col(NPAL["line"])
     for b in blocks:
         s0 = b[0]["s"]; nb = [y for a, z, y in NEON_SUBY if a <= s0 < z]; yy = nb[0] if nb else 1340
         full = " ".join(x["w"] for x in b); fs = min(58, int(58 * 820 / max(tw(full, FILE[FX], 58), 1)))
+        cfs = min(96, int(96 * 900 / max(tw(full.upper(), FILE[FB], 96) * .64, 1)))   # libass Montserrat'ты ~0.64 кичине чийет
         for j, w in enumerate(b):
             s = w["s"]; nxt = ws.index(w) + 1
             e = b[j + 1]["s"] if j + 1 < len(b) else min(w["e"] + .25, ws[nxt]["s"] if nxt < len(ws) else 1e9)
@@ -489,6 +491,13 @@ if NEONSTYLE:  # жумшак субтитр: кичине тамга, айты�
             for k, x_ in enumerate(b):
                 c = (GOLD if x_["k"] else WH); a = "00" if k <= j else "A0"
                 tx += r"{\1c" + c + r"\1a&H" + a + "&}" + x_["w"] + " "
+            if CAPS:  # ЧОҢ ак тамга, 3D көлөкө, айтылып жаткан/ачкыч сөз — акцент түстө (колдонуучунун түсү)
+                tx = ""
+                for k, x_ in enumerate(b):
+                    c = AC if (x_["k"] or k == j) else WH; al = "00" if k <= j else "70"
+                    tx += r"{\1c" + c + r"\1a&H" + al + "&}" + x_["w"].upper() + " "
+                ev(s, e, r"{\an5\fn" + FB + r"\fs" + str(cfs) + r"\bord0\shad5\4c" + col(P.get("shadow", "0D3B46")) + r"\4a&H30&\pos(540," + f"{yy:.0f}" + ")}" + tx.strip(), 10)
+                continue
             ev(s, e, r"{\an5\fn" + FX + r"\fs" + str(fs) + r"\bord0\shad3\4c&H000000&\4a&H60&\pos(540," + f"{yy:.0f}" + ")}" + tx.strip(), 10)
     blocks = []
 for b in blocks:
