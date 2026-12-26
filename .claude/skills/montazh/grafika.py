@@ -480,7 +480,7 @@ CAPS = P.get("sub_style") == "caps"; FSK = P.get("fsk", 1.0)
 if NEONSTYLE:  # жумшак субтитр: кичине тамга, айтылган — ак, айтыла элек — күңүрт, ачкыч сөз — алтын
     GOLD = col(NPAL["line"])
     for b in blocks:
-        s0 = b[0]["s"]; nb = [y for a, z, y in NEON_SUBY if a <= s0 < z]; yy = nb[0] if nb else 1340
+        s0 = b[0]["s"]; nb = [y for a, z, y in NEON_SUBY if a <= s0 < z]; yy = nb[0] if nb else P.get("sub_y", 1340)
         full = " ".join(x["w"] for x in b); fs = min(58, int(58 * 820 / max(tw(full, FILE[FX], 58), 1)))
         cfs = min(96, int(96 * 900 / max(tw(full.upper(), FILE[FB], 96) * .64, 1)))   # libass Montserrat'ты ~0.64 кичине чийет
         for j, w in enumerate(b):
