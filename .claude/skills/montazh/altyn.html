@@ -31,7 +31,7 @@ const tw=(x,y,t,k,r=20)=>{const o=Math.max(0,Math.sin(t*3.1+k*2.1));return star(
 const fit=(s,max,sz,fam='C')=>{const c=fit.c||(fit.c=document.createElement('canvas').getContext('2d'));c.font=`${sz}px ${fam}`;return Math.min(sz,sz*max/c.measureText(s.toUpperCase()).width)};
 const two=(a,b)=>`<span class=w>${a}</span>${b?` <span class=g>${b}</span>`:''}`;
 const rise=(u,a,h)=>{const e=eo(q(u,a,a+.35));return `<div style="opacity:${e};transform:translateY(${(1-e)*24}px);filter:blur(${(1-e)*6}px)">${h}</div>`};
-function item(e,t){const u=t-e.s,o=Math.min(q(u,0,.25),q(e.e-t,0,.22)),y=e.y||1300,z=eo(q(u,0,.4));let h='';
+function item(e,t){const u=t-e.s,o=Math.min(q(u,0,.25),q(e.e-t,0,.22)),y=(e.y||1300)+(P.dy||0),z=eo(q(u,0,.4));let h='';
  if(e.type=='title'){const a=fit(e.a,900,150,'M'),b=fit(e.b,900,200);
   const s1=bk(q(u,0,.35)),s2=bk(q(u,.45,.8));
   return `<div class=abs style="left:0;width:1080px;text-align:center;top:${y}px;opacity:${q(e.e-t,0,.2)}"><div class="m w sh" style="font-size:${a}px;line-height:1.05;transform:scale(${1.25-.25*s1});opacity:${q(u,0,.12)}">${e.a}</div><div class=sh style="transform:scale(${1.25-.25*s2});opacity:${q(u,.45,.55)}"><span class="c g" style="font-size:${b}px;line-height:1.08">${e.b}</span></div></div>`+tw(120,y+20,t,0)+tw(960,y+330,t,1,28)+tw(940,y-10,t,2,16)}
@@ -49,7 +49,7 @@ function item(e,t){const u=t-e.s,o=Math.min(q(u,0,.25),q(e.e-t,0,.22)),y=e.y||13
  return `<div class=card style="top:${y+(1-z)*46}px;height:${e.h||290}px;opacity:${o}">${h}${tag}</div><div style="opacity:${o}">${tw(74,y+16,t,e.s)+tw(866,y+(e.h||290)-14,t,e.s+1.6,17)}</div>`}
 function subs(t){if(P.items.some(e=>(e.type=='title'||e.type=='end')&&t>=e.s&&t<e.e))return'';
  const b=P.blocks.find(b=>t>=b.s-.04&&t<b.e);if(!b)return'';const s=b.w.map(w=>w.w).join(' '),z=fit(s,780,92),o=Math.min(q(t,b.s-.04,b.s+.08),1);
- return `<div class="abs sh c" style="left:68px;width:800px;top:1635px;text-align:center;font-size:${z}px;line-height:1.15;opacity:${o};transform:translateY(${(1-o)*14}px)">`+b.w.map(w=>`<span class=k><span class=w>${w.w}</span><i style="width:${q(t,w.s,Math.max(w.e,w.s+.12))*100}%"><span class=g>${w.w}</span></i></span>`).join(' ')+`</div>`}
+ return `<div class="abs sh c" style="left:68px;width:800px;top:${1635+(P.dy||0)}px;text-align:center;font-size:${z}px;line-height:1.15;opacity:${o};transform:translateY(${(1-o)*14}px)">`+b.w.map(w=>`<span class=k><span class=w>${w.w}</span><i style="width:${q(t,w.s,Math.max(w.e,w.s+.12))*100}%"><span class=g>${w.w}</span></i></span>`).join(' ')+`</div>`}
 const SN=[...Array(46)].map((_,i)=>[(i*197)%1080,(i*431)%1920,1.5+(i*7%5)*.7,20+(i*13%40)]);
 function draw(t){let h=P.items.some(e=>e.type=='end'&&t>e.s+.4)?'':SN.map(([x,y,r,v],i)=>`<div class=abs style="left:${x+Math.sin(t*.7+i)*18}px;top:${(y+t*v)%1920}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#FFE7A6;opacity:.55"></div>`).join('');
  for(const e of P.items)if(t>=e.s&&t<e.e)h+=item(e,t);document.body.innerHTML=h+subs(t)}
