@@ -92,8 +92,8 @@ def shape(cx, cy, path, c, extra="", a="00"):  # \an5 — борборунан
 def text(cx, cy, s, font, size, c=WH, extra="", an=5):
     sh = r"\shad0" if c in (DK, ON) and c != WH else r"\shad3\4c&H000000&\4a&H40&"
     return r"{\an" + str(an) + r"\fn" + font + r"\fs" + str(size) + r"\bord0" + sh + r"\pos(" + f"{cx:.0f},{cy:.0f}" + r")\1c" + c + extra + "}" + s
-POP = r"\fscx70\fscy70\t(0,160,\fscx106\fscy106)\t(160,260,\fscx100\fscy100)"
-IN = r"\fad(140,160)"
+POP = r"\fscx90\fscy90\t(0,420,0.5,\fscx100\fscy100)"   # жумшак (резкий эмес) пайда болуу
+IN = r"\fad(320,320)"
 def up(d=40): return ""  # орун үчүн (move колдонулат)
 def mv(cx, cy, dy=50, dur=220): return r"\move(" + f"{cx:.0f},{cy+dy:.0f},{cx:.0f},{cy:.0f},0,{dur}" + ")"
 def glass(s, e, cx, cy, w, h, r=30, ly=2, extra=IN, c=GL, a="30"):
@@ -525,7 +525,8 @@ for f in P.get("fx", []):
     s, z = f["s"], f["e"]; en = f"between(t\\,{s}\\,{z})"; n += 1
     if f["type"] == "zoom":   # кескин жакындатуу (punch-in)
         k = f.get("k", 1.15)
-        chain.append(f"[{cur}]split[a{n}][b{n}];[b{n}]crop=iw/{k}:ih/{k},scale=1080:1920[z{n}];[a{n}][z{n}]overlay=0:0:enable='{en}'[v{n}]")
+        k = f.get("k", 1.07); D = z - s; r = f"max(0\\,min(1\\,min((on/30)/0.6\\,({D:.2f}-on/30)/0.6)))"; zz = f"1+{k-1:.3f}*{r}*{r}*(3-2*{r})"
+        chain.append(f"[{cur}]split[a{n}][b{n}];[b{n}]trim={s}:{z},setpts=PTS-STARTPTS,scale=2160:3840,zoompan=z='{zz}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,setpts=PTS+{s}/TB[z{n}];[a{n}][z{n}]overlay=0:0:eof_action=pass[v{n}]")  # жумшак жакындатуу
     elif f["type"] == "bw":
         chain.append(f"[{cur}]hue=s=0:enable='{en}'[v{n}]")
     elif f["type"] == "blur":
