@@ -94,11 +94,18 @@ def cta(fr,t,s,e):
     put(fr,shp("disc",176,((40,70,150),(18,34,92))),175,y,k);put(fr,shp("ring",176),175,y,k);ico_ut(fr,175,y+4,k)
     tx(fr,t,s+.1,"ГИНЕКОЛОГДУН","B",32,300,y-68,al=a,an="l",track=2);tx(fr,t,s+.4,"КОНСУЛЬТАЦИЯСЫ","O",80,300,y+26,GOLD,al=a,an="l")
     sparks(fr,t,s+.6,[(860,960,46),(70,1200,34)],a)
+LOGO=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"asmed-logo.png")).convert("RGBA")
+@functools.lru_cache(None)
+def logo():
+    P=60;o=Image.new("RGBA",(370,370),(90,170,255,0));a=Image.new("L",o.size);a.paste(LOGO.getchannel("A"),(P,P));o.putalpha(a.filter(ImageFilter.GaussianBlur(20)).point(lambda v:int(v*.75)));o.alpha_composite(LOGO,(P,P));return o
 def end2(fr,t,s,e):
-    space(fr,t,cl((t-s)/.3)); b=s+.15
-    put(fr,neon(560),W/2,540,eo((t-b)/.3),.5+.5*back((t-b)/.45))
-    tx(fr,t,b+.1,"Кош бойлуулукту пландап жатасызбы?","B",44,W/2,850,BLUE,sh=True);tx(fr,t,b+.2,"ГИНЕКОЛОГГО","M",112,W/2,965,sh=True);tx(fr,t,b+.32,"ЖАЗЫЛЫҢЫЗ!","M",110,W/2,1100,GOLD,sh=True,pop=True)
-    sparks(fr,t,b+.4,[(130,1210,44),(945,1220,52)])
+    space(fr,t,cl((t-s)/.3)); b=s+.1
+    put(fr,logo(),W/2,440,eo((t-b)/.3),.5+.5*back((t-b)/.45))
+    tx(fr,t,b+.05,"АСМЕД КЛИНИКАСЫ","B",46,W/2,635,sh=True,track=3)
+    tx(fr,t,b+.1,"Кош бойлуулукту пландап жатасызбы?","B",44,W/2,775,BLUE,sh=True);tx(fr,t,b+.18,"ГИНЕКОЛОГГО","M",112,W/2,890,sh=True);tx(fr,t,b+.28,"ЖАЗЫЛЫҢЫЗ!","M",110,W/2,1020,GOLD,sh=True,pop=True)
+    k=eo((t-b-.35)/.25);y=1215;put(fr,card(860,150,36),W/2,y,k);put(fr,shp("disc",98),W/2-355,y,k);put(fr,shp("phone",56,INK),W/2-355,y,k)
+    tx(fr,t,b+.4,"+7 925 387 90 84","M",68,W/2+52,y,al=1);tx(fr,t,b+.5,"WhatsApp аркылуу жазылыңыз","B",40,W/2,1345,BLUE)
+    sparks(fr,t,b+.4,[(110,1130,44),(965,1300,52)])
 ITEMS=[(hook2,-1,1.95),(where,3.9,6.45),
  (checks("КАЙСЫ ЖЕРДЕ БОЛОТ?",[("ЖАТЫН ТҮТҮКЧӨСҮНДӨ",7.35),("ЖАТЫН МОЮНЧАДА",11.7),("ИЧ КӨҢДӨЙҮНДӨ",13.6)],320),6.8,15.25),
  (checks("БЕЛГИЛЕРИ",[("ТОКСИКОЗ",19.3),("ЭТЕК КИР КЕЧИГЕТ",21.5),("ХГЧ ОҢ ЧЫГАТ",24.0),("УЗИДЕН КӨРҮНБӨЙТ",26.1)],1090),18.6,27.0),
@@ -138,6 +145,6 @@ if sys.argv[1]=="still":
         im=Image.frombytes("RGBA",(W,H),bg);im.alpha_composite(frame(t));im.convert("RGB").save(f"s_{a}.jpg",quality=90)
 else:
     a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-ss",f"{max(0,a/FPS-.005):.4f}","-i","src.mp4","-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{H}","-r","30","-i","-","-filter_complex",f"[0:v]setpts=N/30/TB,tpad=stop_mode=clone:stop_duration=4,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4[b];[b][1:v]overlay=format=auto:shortest=1,format=yuv420p[v]","-map","[v]","-frames:v",str(b-a),"-r","30","-c:v","libx264","-threads","1","-crf","20","-preset","veryfast","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",out],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-ss",f"{max(0,a/FPS-.005):.4f}","-i","src.mp4","-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{H}","-r","30","-i","-","-filter_complex",f"[0:v]setpts=N/30/TB,tpad=stop_mode=clone:stop_duration=6,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4[b];[b][1:v]overlay=format=auto:shortest=1,format=yuv420p[v]","-map","[v]","-frames:v",str(b-a),"-r","30","-c:v","libx264","-threads","1","-crf","20","-preset","veryfast","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",out],stdin=subprocess.PIPE)
     for i in range(a,b): p.stdin.write(frame(i/FPS).tobytes())
     p.stdin.close();sys.exit(p.wait())
