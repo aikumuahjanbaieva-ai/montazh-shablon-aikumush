@@ -27,7 +27,7 @@ moon:`<path ${f} d="M62 12 A40 40 0 1 0 88 66 A34 34 0 0 1 62 12Z"/>`,
 cam:`<rect x=8 y=28 width=58 height=46 rx=9 ${f} /><path ${f} d="M70 46 L92 32 V70 L70 56Z"/><circle cx=26 cy=20 r=9 ${f} /><circle cx=48 cy=18 r=11 ${f} />`,
 arrow:`<path ${st} d="M14 50 H84 M62 28 L84 50 L62 72"/>`};
 const star=(x,y,r,o)=>`<svg class=abs style="left:${x-r}px;top:${y-r}px;opacity:${o};filter:drop-shadow(0 0 8px #ffd978)" width=${2*r} height=${2*r} viewBox="-10 -10 20 20"><path fill=#FFE08A d="M0 -10 Q1.2 -1.2 10 0 Q1.2 1.2 0 10 Q-1.2 1.2 -10 0 Q-1.2 -1.2 0 -10"/></svg>`;
-const tw=(x,y,t,k,r=20)=>{const o=Math.max(0,Math.sin(t*3.1+k*2.1));return star(x,y,r*(.5+.5*o),o)};
+const tw=()=>'';
 const fit=(s,max,sz,fam='C')=>{const c=fit.c||(fit.c=document.createElement('canvas').getContext('2d'));c.font=`${sz}px ${fam}`;return Math.min(sz,sz*max/c.measureText(s.toUpperCase()).width)};
 const two=(a,b)=>`<span class=w>${a}</span>${b?` <span class=g>${b}</span>`:''}`;
 const rise=(u,a,h)=>{const e=eo(q(u,a,a+.35));return `<div style="opacity:${e};transform:translateY(${(1-e)*24}px);filter:blur(${(1-e)*6}px)">${h}</div>`};
@@ -50,8 +50,7 @@ function item(e,t){const u=t-e.s,o=Math.min(q(u,0,.25),q(e.e-t,0,.22)),y=e.y||11
 function subs(t){if(P.items.some(e=>(e.type=='title'||e.type=='end')&&t>=e.s&&t<e.e))return'';
  const b=P.blocks.find(b=>t>=b.s-.04&&t<b.e);if(!b)return'';const s=b.w.map(w=>w.w).join(' '),z=fit(s,694,92),o=Math.min(q(t,b.s-.04,b.s+.08),1);
  return `<div class="abs sh c" style="left:140px;width:800px;top:1432px;text-align:center;font-size:${z}px;line-height:1.15;opacity:${o};transform:translateY(${(1-o)*14}px)">`+b.w.map(w=>`<span class=k><span class=w>${w.w}</span><i style="width:${q(t,w.s,Math.max(w.e,w.s+.12))*100}%"><span class=g>${w.w}</span></i></span>`).join(' ')+`</div>`}
-const SN=[...Array(46)].map((_,i)=>[(i*197)%1080,(i*431)%1920,1.5+(i*7%5)*.7,20+(i*13%40)]);
-function draw(t){let h=P.items.some(e=>e.type=='end'&&t>e.s+.4)?'':SN.map(([x,y,r,v],i)=>`<div class=abs style="left:${x+Math.sin(t*.7+i)*18}px;top:${(y+t*v)%1920}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#FFE7A6;opacity:.55"></div>`).join('');
+function draw(t){let h='';
  for(const e of P.items)if(t>=e.s&&t<e.e)h+=item(e,t);const g=P.shade&&!P.items.some(e=>e.type=='end'&&t>e.s+.4)?`<div class=abs style="left:0;top:900px;width:1080px;height:1020px;background:linear-gradient(180deg,rgba(6,5,4,0) 0%,rgba(6,5,4,.42) 30%,rgba(6,5,4,.78) 60%,rgba(6,5,4,.93) 100%)"></div>`:'';document.body.innerHTML=g+h+subs(t)}
 async function init(p){P=p;await Promise.all(['C','M','B'].map(f=>document.fonts.load('50px '+f,'Аңөү₽')))}
 </script>
