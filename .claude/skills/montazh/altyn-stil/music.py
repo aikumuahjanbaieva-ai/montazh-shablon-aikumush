@@ -2,7 +2,7 @@ import numpy as np, sys, subprocess
 SR=48000; DUR=float(sys.argv[1]); END=float(sys.argv[2]); out=sys.argv[3]   # END: when speech stops
 N=int(DUR*SR); L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rng=np.random.default_rng(3)
 hz=lambda m:440*2**((m-69)/12)
-bars=16; bar=DUR/bars; beat=bar/4
+bars=round(DUR/2.858); bar=DUR/bars; beat=bar/4
 def add(sig,t,g,pan=0):
     i=int(t*SR); 
     if i>=len(L): return
