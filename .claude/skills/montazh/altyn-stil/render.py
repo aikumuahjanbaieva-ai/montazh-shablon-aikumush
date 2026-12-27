@@ -59,6 +59,9 @@ def shp(kind,s,c=GOLD):
         d.ellipse((w,w,n-w,n-w),outline=255,width=w); d.line([(n/2,n*.25),(n/2,n/2),(n*.68,n*.62)],fill=255,width=w,joint="curve")
     if kind=="disc": d.ellipse((0,0,n-1,n-1),fill=255)
     if kind=="ring": d.ellipse((0,0,n-1,n-1),outline=255,width=int(n*.035))
+    if kind=="phone":
+        d.arc((n*.08,-n*.62,n*.92,n*.62),35,145,fill=255,width=int(n*.2)); d.rounded_rectangle((n*.02,n*.2,n*.32,n*.5),n*.07,fill=255); d.rounded_rectangle((n*.68,n*.2,n*.98,n*.5),n*.07,fill=255)
+        m=ImageChops.offset(m,0,int(n*.06)).rotate(-45,Image.BICUBIC)
     if kind=="arrow": d.line([(n*.08,n/2),(n*.9,n/2)],fill=255,width=w); d.line([(n*.6,n*.22),(n*.9,n/2),(n*.6,n*.78)],fill=255,width=w,joint="curve")
     if kind=="syr":
         L=lambda a,b,k:d.line([a,b],fill=255,width=int(n*k))
@@ -186,8 +189,9 @@ def end(fr,t,s,e):
     b=s+.25
     put(fr,tooth(250),W/2,540,eo((t-b)/.3),.5+.5*back((t-b)/.45))
     tx(fr,t,b+.1,"АКЫЛ АЗУУ АЛДЫРУУ","B",38,W/2,785,track=3);tx(fr,t,b+.2,"КОРКПОЙ","O",150,W/2,905,sh=True);tx(fr,t,b+.32,"КЕЛЕ БЕРИҢИЗ!","O",150,W/2,1080,GOLD,sh=True,pop=True)
-    w=600;k=eo((t-b-.45)/.3);put(fr,card(w,116,30),W/2,1260,k);put(fr,tooth(62,False,False),W/2-232,1260,k);tx(fr,t,b+.5,"ДОКТОР МАЛИКОВ","B",42,W/2+34,1260,GOLD)
-    sparks(fr,t,b+.4,[(300,450,60),(800,600,48),(210,1180,40),(870,1200,52)])
+    w=800;k=eo((t-b-.35)/.25);put(fr,card(w,140,34),W/2,1275,k);put(fr,shp("disc",92),W/2-330,1275,k);put(fr,shp("phone",54,INK),W/2-330,1275,k)
+    tx(fr,t,b+.4,"+7 (000) 000-00-00","M",54,W/2+48,1275,GOLD);tx(fr,t,b+.5,"ДОКТОР МАЛИКОВ","B",40,W/2,1400,track=3)
+    sparks(fr,t,b+.4,[(300,450,60),(800,600,48),(150,1190,40),(945,1360,52)])
 ITEMS=[(hook,.1,2.45),(lang,2.7,5.55),
  (pill("УКОЛ","ООРУТПАЙТ","check",1330),11.1,13.0),(hours,17.7,22.3),
  (checks("УКОЛ ИШТЕДИБИ?",[("ТИЛДИН УЧУ",28.3),("ЖАРЫМЫ ӨЧТҮ",28.7)],300),24.75,30.9),
@@ -243,6 +247,6 @@ if __name__=="__main__":
             im=Image.frombytes("RGBA",(W,H),bg);im.alpha_composite(frame(t));im.convert("RGB").save(f"work/s_{a}.jpg",quality=90)
     else:
         a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
-        p=subprocess.Popen(["ffmpeg","-v","error","-y","-ss",f"{max(0,a/FPS-.005):.4f}","-i","src.mp4","-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{H}","-r","30","-i","-","-filter_complex",f"[0:v]setpts=N/30/TB,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4[b];[b][1:v]overlay=format=auto:shortest=1,format=yuv420p[v]","-map","[v]","-frames:v",str(b-a),"-r","30","-c:v","libx264","-threads","1","-crf","20","-preset","veryfast","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",out],stdin=subprocess.PIPE)
+        p=subprocess.Popen(["ffmpeg","-v","error","-y","-ss",f"{max(0,a/FPS-.005):.4f}","-i","src.mp4","-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{H}","-r","30","-i","-","-filter_complex",f"[0:v]setpts=N/30/TB,tpad=stop_mode=clone:stop_duration=3,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4[b];[b][1:v]overlay=format=auto:shortest=1,format=yuv420p[v]","-map","[v]","-frames:v",str(b-a),"-r","30","-c:v","libx264","-threads","1","-crf","20","-preset","veryfast","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",out],stdin=subprocess.PIPE)
         for i in range(a,b): p.stdin.write(frame(i/FPS).tobytes())
         p.stdin.close();sys.exit(p.wait())
