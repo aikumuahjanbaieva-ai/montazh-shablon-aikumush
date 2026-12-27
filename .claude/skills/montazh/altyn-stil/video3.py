@@ -145,12 +145,12 @@ def end3(fr,t,s,e):
     sparks(fr,t,b+.4,[(110,1135,44),(965,1305,52)])
 PH={i:Image.open(f"p{i}.png").convert("RGB").resize((1188,2112),Image.LANCZOS) for i in(1,2)}
 _p=Image.open("p3.jpg").convert("RGB"); PH[3]=_p.crop((156,0,1020,1536)).resize((1188,2112),Image.LANCZOS)
-CLIP=(26.95,30.55)   # the viewer's animation, 0-3.6 s, its own logo left visible
-PHOTOS=[(1,10.72,13.0),(3,30.5,32.6),(2,32.55,36.45),(3,37.45,39.35),(1,46.95,50.5)]
+CLIP=(26.95,30.75)   # the viewer's animation, 0-3.6 s, its own logo left visible
+PHOTOS=[(1,10.72,13.0),(3,30.45,32.85),(2,32.55,36.45),(3,37.45,39.35),(1,46.95,50.5)]
 def lay(fr,im,t,s,e):
-    a=min(eo((t-s)/.25),cl((e-t)/.2)); im=im.convert("RGBA"); im.putalpha(int(255*a)); fr.alpha_composite(im)
+    a=eo((t-s)/.25) if e in(30.75,32.85) else min(eo((t-s)/.25),cl((e-t)/.2)); im=im.convert("RGBA"); im.putalpha(int(255*a)); fr.alpha_composite(im)
 def photos(fr,t):
-    if CLIP[0]<=t<CLIP[1]: lay(fr,Image.open(f"clip/{min(110,1+int(round((t-CLIP[0])*30))):03d}.jpg"),t,*CLIP)
+    if CLIP[0]<=t<CLIP[1]: lay(fr,Image.open(f"clip/{min(111,1+int(round((t-CLIP[0])*30))):03d}.jpg"),t,*CLIP)
     for n,s,e in PHOTOS:
         if s<=t<e:
             k=(t-s)/(e-s); z=1+.08*(k if n==1 else 1-k) if n!=3 else 1+.045*(1-k)
