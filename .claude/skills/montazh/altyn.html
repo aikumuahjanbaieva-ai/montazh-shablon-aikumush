@@ -52,6 +52,6 @@ function subs(t){if(P.items.some(e=>(e.type=='title'||e.type=='end')&&t>=e.s&&t<
  return `<div class="abs sh c" style="left:68px;width:800px;top:${1635+(P.dy||0)}px;text-align:center;font-size:${z}px;line-height:1.15;opacity:${o};transform:translateY(${(1-o)*14}px)">`+b.w.map(w=>`<span class=k><span class=w>${w.w}</span><i style="width:${q(t,w.s,Math.max(w.e,w.s+.12))*100}%"><span class=g>${w.w}</span></i></span>`).join(' ')+`</div>`}
 const SN=[...Array(46)].map((_,i)=>[(i*197)%1080,(i*431)%1920,1.5+(i*7%5)*.7,20+(i*13%40)]);
 function draw(t){let h=P.items.some(e=>e.type=='end'&&t>e.s+.4)?'':SN.map(([x,y,r,v],i)=>`<div class=abs style="left:${x+Math.sin(t*.7+i)*18}px;top:${(y+t*v)%1920}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#FFE7A6;opacity:.55"></div>`).join('');
- for(const e of P.items)if(t>=e.s&&t<e.e)h+=item(e,t);document.body.innerHTML=h+subs(t)}
+ for(const e of P.items)if(t>=e.s&&t<e.e)h+=item(e,t);const g=P.shade&&!P.items.some(e=>e.type=='end'&&t>e.s+.4)?`<div class=abs style="left:0;top:1000px;width:1080px;height:920px;background:linear-gradient(180deg,rgba(6,5,4,0) 0%,rgba(6,5,4,.42) 30%,rgba(6,5,4,.78) 60%,rgba(6,5,4,.93) 100%)"></div>`:'';document.body.innerHTML=g+h+subs(t)}
 async function init(p){P=p;await Promise.all(['C','M','B'].map(f=>document.fonts.load('50px '+f,'Аңөү₽')))}
 </script>
